@@ -1,0 +1,82 @@
+# Shark Tank Replay: protocol (v2)
+
+`plan.md` is the authority; this file states how the code implements it. The v1
+protocol (debate, chair, human benchmark) is archived in `docs/archive-v1/`.
+Configuration is not evidence of execution: no live call has been made yet.
+Every number must come from a `results/` file written by a numbered script.
+
+## Settings
+`config/protocol.json`: model `claude-sonnet-5-5`, effort medium, seed 20261112,
+threshold 0.5, 5000 company-cluster bootstrap replicates, at most 2 attempts per
+call, timeout 180 s, subscription only, no automatic fallback. `human_size` stays
+in the file only so `src/03_prepare.py` reproduces the same partitions.
+
+## Prompts and isolation
+- System prompt = `common_prompt` + the profile prompt + the stage instruction
+  (`config/agents.json`, `STAGE_INSTRUCTIONS` in `src/my_analysis/experiment.py`).
+  The user message is the payload `{"card": ...}` (memory probe: plus `company_name`).
+- Each call is a new `claude --print` process with `--tools ""`, empty MCP config,
+  no slash commands, no session persistence, no settings, hooks or memory, in an
+  empty temporary folder containing a hidden canary file. A call fails if the
+  canary appears in the output, a tool is used, or the model differs from the one
+  requested (init event and usage metadata).
+- Card allowlist: pitch_id, industry, description, ask_amount, equity_pct,
+  valuation (= ask / equity share). Empty descriptions are valid.
+
+## Calls per pitch
+| Panel | Profile | Repeats | Stage |
+|---|---|---|---|
+| persona | visionary, value, consumer, skeptic, impact | 0 | initial |
+| plain | generic | 0, 1, 2, 3, 4 | initial |
+
+All ten calls are independent; the payload is only the card. Call id is
+`pitch:stage:role:repeat`. Retries are bounded; failures are kept, never
+replaced, and never counted as "no deal".
+
+## Phases (`src/05_run_experiment.py`)
+1. `preflight [--confirm-no-extra-usage]`: login status; the flag records the
+   user's own confirmation that extra usage is disabled.
+2. `canary`: one call on an invented card; writes `results/canary.json`.
+3. `pilot --run-id pilot-v2`: 10 pitches, 100 calls. Writes
+   `data/derived/pilot_review.csv`, one row per pitch with an empty `verdict`.
+4. The user reads `results/scribe/pilot-v2/scribe_summary.md` and writes
+   `approved` or `fix_needed` in each verdict. Code never fills it. Any changed
+   answer clears its verdict.
+5. `freeze --pilot-run pilot-v2`: requires a complete pilot under the current
+   protocol hash and all verdicts `approved`. Hashes config, cards, sample and code.
+6. `evaluation --run-id RUN`: 200 pitches, 2000 calls; refuses to run if anything
+   hashed changed after freeze.
+7. `lock-predictions --run-id RUN`: writes `predictions_lock.json`; analysis
+   refuses to join labels before it exists.
+8. `memory --run-id RUN-memory`: the 50 preselected pitches, two probes each
+   (blind recognition; named outcome recall), only after the lock.
+
+`--max-calls` caps each invocation; a paused run resumes from stored calls.
+
+## Scribe (`src/06_scribe.py`)
+Reads only `calls.jsonl` of one run. Writes `results/scribe/RUN/scribe_log.csv`
+(every attempt: panel, profile, repeat, status, p_deal, reason, evidence,
+missing, error, requested and used model) and `scribe_summary.md` (per pitch:
+card and both panels). No model call, no labels, no rewriting.
+
+## Analysis (`src/07_analyze.py`) and audit (`src/08_audit.py`)
+- Panel forecast: mean of five p_deal; deal if >= 0.5. Vote fraction (majority)
+  reported as a secondary check. Panels with a missing call have no forecast.
+- Primary: paired accuracy, persona_mean minus plain_mean, on pitches where both
+  exist; percentile bootstrap resampling companies; McNemar exact p descriptive.
+- Per predictor: accuracy, balanced accuracy, AUC, Brier, confusion counts,
+  fixed 10-bin calibration. Baselines (train rows only): majority class,
+  ridge logistic on log ask, equity, industry; season model as a diagnostic.
+- Descriptive subgroups: empty description, <= 3 words, name in description, season.
+- Memory: recognition (approximate name match) and named-outcome recall, scored
+  separately; association with accuracy is not proof that memory caused it.
+- `results/analysis/spreadsheet_check.csv`: raw p_deal of the ten calls and
+  Got Deal only, for the user's recomputation in a spreadsheet.
+- The audit rebuilds panel forecasts, accuracies and paired differences from the
+  raw calls without importing the analysis helpers.
+
+## Interpretation limits
+Agreement with a televised decision, not investment quality. Calls on one pitch
+are not independent. An interval including zero is inconclusive, not equivalence.
+The CLI exposes no temperature: report the within-pitch spread of each panel.
+Residual names (8 descriptions) and pretrained recognition remain limitations.

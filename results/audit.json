@@ -1,0 +1,18 @@
+{
+  "status": "pending",
+  "reason": "no_run_selected",
+  "run_id": null,
+  "checked": [
+    "per-pitch panel forecasts",
+    "accuracy and denominators per predictor",
+    "paired accuracy differences and discordant counts"
+  ],
+  "not_checked": [
+    "AUC",
+    "Brier",
+    "calibration",
+    "baselines",
+    "bootstrap intervals"
+  ],
+  "discrepancies": []
+}

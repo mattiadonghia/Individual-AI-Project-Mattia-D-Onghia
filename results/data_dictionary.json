@@ -1,0 +1,507 @@
+{
+  "producer": "src/04_document_data.py",
+  "source": "data/raw/Shark Tank US.csv",
+  "source_sha256": "b1cc4be605b227e3e159d0a2e903d30564a7b9c088d5e4bc376f62fb91bbc298",
+  "taxonomy": "data/derived/taxonomy.json",
+  "taxonomy_sha256": "9a05c0921a8c1479b49cdcaf1994ea2f3c1387822ca5706b80ba9921984207cc",
+  "taxonomy_version": "draft-1",
+  "pandas_version": "3.1.1",
+  "n_rows": 1274,
+  "n_columns": 48,
+  "column_counts_by_role": {
+    "context": 12,
+    "hidden_identifier": 2,
+    "outcome_never_shown": 24,
+    "panel_input": 5,
+    "personal_data_drop": 5
+  },
+  "column_counts_by_dtype": {
+    "float64": 31,
+    "int64": 6,
+    "str": 11
+  },
+  "missing_definition": "pandas.read_csv defaults, followed by Series.isna(); empty cells and default NA tokens count as missing. Whitespace-only text is not additionally recoded. No imputation.",
+  "interpretation": "Types are pandas storage inferences, not semantic validation. Definitions and units are curated assumptions where noted; the CSV alone cannot establish units. Missing outcome fields can be structurally inapplicable and are never assumed to mean zero. Only schema metadata and aggregate counts are exported; no row values or examples.",
+  "columns": [
+    {
+      "name": "Season Number",
+      "meaning": "Season containing the pitch.",
+      "units": "season identifier",
+      "dtype": "int64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 14,
+      "role": "context"
+    },
+    {
+      "name": "Episode Number",
+      "meaning": "Episode identifier as supplied; numbering is not reinterpreted.",
+      "units": "episode identifier",
+      "dtype": "int64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 29,
+      "role": "context"
+    },
+    {
+      "name": "Pitch Number",
+      "meaning": "Source pitch sequence identifier; not the blinded pitch_id.",
+      "units": "pitch identifier",
+      "dtype": "int64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 1274,
+      "role": "context"
+    },
+    {
+      "name": "Original Air Date",
+      "meaning": "Original broadcast date recorded by the source; not parsed or corrected here.",
+      "units": "calendar date as supplied",
+      "dtype": "str",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 306,
+      "role": "context"
+    },
+    {
+      "name": "Startup Name",
+      "meaning": "Company name used locally for normalized company grouping; hidden from prediction agents.",
+      "units": "text",
+      "dtype": "str",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 1271,
+      "role": "hidden_identifier"
+    },
+    {
+      "name": "Industry",
+      "meaning": "Source industry category supplied on the blinded card.",
+      "units": "category",
+      "dtype": "str",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 16,
+      "role": "panel_input"
+    },
+    {
+      "name": "Business Description",
+      "meaning": "Source business description; the separate preparation pipeline removes only the approved prefix.",
+      "units": "text",
+      "dtype": "str",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 1272,
+      "role": "panel_input"
+    },
+    {
+      "name": "Pitchers Gender",
+      "meaning": "Source-reported gender descriptor; personal data excluded from prediction inputs.",
+      "units": "source category",
+      "dtype": "str",
+      "missing_count": 7,
+      "nonmissing_count": 1267,
+      "distinct_nonmissing_count": 3,
+      "role": "personal_data_drop"
+    },
+    {
+      "name": "Pitchers City",
+      "meaning": "Source-reported pitcher city; personal data excluded from prediction inputs.",
+      "units": "place name",
+      "dtype": "str",
+      "missing_count": 772,
+      "nonmissing_count": 502,
+      "distinct_nonmissing_count": 252,
+      "role": "personal_data_drop"
+    },
+    {
+      "name": "Pitchers State",
+      "meaning": "Source-reported pitcher state; personal data excluded from prediction inputs.",
+      "units": "place name or code",
+      "dtype": "str",
+      "missing_count": 528,
+      "nonmissing_count": 746,
+      "distinct_nonmissing_count": 46,
+      "role": "personal_data_drop"
+    },
+    {
+      "name": "Pitchers Average Age",
+      "meaning": "Source age descriptor for the pitchers; not assumed to be a measured numeric average.",
+      "units": "source age descriptor; unit unverified",
+      "dtype": "str",
+      "missing_count": 936,
+      "nonmissing_count": 338,
+      "distinct_nonmissing_count": 3,
+      "role": "personal_data_drop"
+    },
+    {
+      "name": "Entrepreneur Names",
+      "meaning": "Names of entrepreneurs; personal data excluded from prediction inputs.",
+      "units": "text",
+      "dtype": "str",
+      "missing_count": 495,
+      "nonmissing_count": 779,
+      "distinct_nonmissing_count": 774,
+      "role": "personal_data_drop"
+    },
+    {
+      "name": "Company Website",
+      "meaning": "Company website and direct identity clue; excluded from prediction inputs.",
+      "units": "URL/text",
+      "dtype": "str",
+      "missing_count": 758,
+      "nonmissing_count": 516,
+      "distinct_nonmissing_count": 514,
+      "role": "hidden_identifier"
+    },
+    {
+      "name": "Multiple Entrepreneurs",
+      "meaning": "Source indicator that multiple entrepreneurs appeared; hidden context.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 427,
+      "nonmissing_count": 847,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    },
+    {
+      "name": "US Viewership",
+      "meaning": "Source-reported US broadcast audience; hidden context. Scale needs source-documentation confirmation.",
+      "units": "audience; assumed millions of viewers, unverified",
+      "dtype": "float64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 219,
+      "role": "context"
+    },
+    {
+      "name": "Original Ask Amount",
+      "meaning": "Capital requested in the original pitch; mapped to ask_amount.",
+      "units": "USD (protocol convention)",
+      "dtype": "int64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 78,
+      "role": "panel_input"
+    },
+    {
+      "name": "Original Offered Equity",
+      "meaning": "Ownership share offered in the original pitch; mapped to equity_pct.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 45,
+      "role": "panel_input"
+    },
+    {
+      "name": "Valuation Requested",
+      "meaning": "Requested valuation as recorded, preserved even if inconsistent; blind valuation is separately recomputed from ask and equity.",
+      "units": "USD (protocol convention)",
+      "dtype": "int64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 172,
+      "role": "panel_input"
+    },
+    {
+      "name": "Got Deal",
+      "meaning": "Historical recorded deal/no-deal target, not a personal investment recommendation or proof of a completed investment.",
+      "units": "binary indicator: 1 deal, 0 no deal",
+      "dtype": "int64",
+      "missing_count": 0,
+      "nonmissing_count": 1274,
+      "distinct_nonmissing_count": 2,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Total Deal Amount",
+      "meaning": "Total agreed deal amount recorded by the source; hidden outcome.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 509,
+      "nonmissing_count": 765,
+      "distinct_nonmissing_count": 69,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Total Deal Equity",
+      "meaning": "Total ownership share in the recorded deal; hidden outcome.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 509,
+      "nonmissing_count": 765,
+      "distinct_nonmissing_count": 61,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Deal Valuation",
+      "meaning": "Deal valuation recorded by the source; loan, royalty and zero-equity arrangements can make an equity-only formula inappropriate.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 509,
+      "nonmissing_count": 765,
+      "distinct_nonmissing_count": 199,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Number of sharks in deal",
+      "meaning": "Number of investors participating in the recorded deal.",
+      "units": "investors",
+      "dtype": "float64",
+      "missing_count": 509,
+      "nonmissing_count": 765,
+      "distinct_nonmissing_count": 5,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Investment Amount Per Shark",
+      "meaning": "Source summary of investment amount per participating investor; do not assume equal contributions without verification.",
+      "units": "USD per investor (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 509,
+      "nonmissing_count": 765,
+      "distinct_nonmissing_count": 76,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Equity Per Shark",
+      "meaning": "Source summary of equity per participating investor; individual allocations may differ.",
+      "units": "percentage points per investor",
+      "dtype": "float64",
+      "missing_count": 509,
+      "nonmissing_count": 765,
+      "distinct_nonmissing_count": 68,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Royalty Deal",
+      "meaning": "Source indication of a royalty arrangement; not a royalty rate. Missing is not silently recoded as no.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 1199,
+      "nonmissing_count": 75,
+      "distinct_nonmissing_count": 1,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Loan",
+      "meaning": "Loan component recorded by the source; missing is not silently recoded as zero.",
+      "units": "USD assumed; confirm source definition",
+      "dtype": "float64",
+      "missing_count": 1222,
+      "nonmissing_count": 52,
+      "distinct_nonmissing_count": 17,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Barbara Corcoran Investment Amount",
+      "meaning": "Amount attributed to the investor named in this column in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1154,
+      "nonmissing_count": 120,
+      "distinct_nonmissing_count": 28,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Barbara Corcoran Investment Equity",
+      "meaning": "Ownership share attributed to the investor named in this column in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1154,
+      "nonmissing_count": 120,
+      "distinct_nonmissing_count": 26,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Mark Cuban Investment Amount",
+      "meaning": "Amount attributed to the investor named in this column in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1044,
+      "nonmissing_count": 230,
+      "distinct_nonmissing_count": 45,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Mark Cuban Investment Equity",
+      "meaning": "Ownership share attributed to the investor named in this column in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1044,
+      "nonmissing_count": 230,
+      "distinct_nonmissing_count": 40,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Lori Greiner Investment Amount",
+      "meaning": "Amount attributed to the investor named in this column in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1075,
+      "nonmissing_count": 199,
+      "distinct_nonmissing_count": 42,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Lori Greiner Investment Equity",
+      "meaning": "Ownership share attributed to the investor named in this column in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1075,
+      "nonmissing_count": 199,
+      "distinct_nonmissing_count": 43,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Robert Herjavec Investment Amount",
+      "meaning": "Amount attributed to the investor named in this column in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1153,
+      "nonmissing_count": 121,
+      "distinct_nonmissing_count": 39,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Robert Herjavec Investment Equity",
+      "meaning": "Ownership share attributed to the investor named in this column in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1153,
+      "nonmissing_count": 121,
+      "distinct_nonmissing_count": 33,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Daymond John Investment Amount",
+      "meaning": "Amount attributed to the investor named in this column in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1163,
+      "nonmissing_count": 111,
+      "distinct_nonmissing_count": 31,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Daymond John Investment Equity",
+      "meaning": "Ownership share attributed to the investor named in this column in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1163,
+      "nonmissing_count": 111,
+      "distinct_nonmissing_count": 34,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Kevin O Leary Investment Amount",
+      "meaning": "Amount attributed to the investor named in this column in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1157,
+      "nonmissing_count": 117,
+      "distinct_nonmissing_count": 30,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Kevin O Leary Investment Equity",
+      "meaning": "Ownership share attributed to the investor named in this column in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1157,
+      "nonmissing_count": 117,
+      "distinct_nonmissing_count": 29,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Guest Investment Amount",
+      "meaning": "Investment amount attributed to a guest investor in the recorded deal.",
+      "units": "USD (protocol convention)",
+      "dtype": "float64",
+      "missing_count": 1169,
+      "nonmissing_count": 105,
+      "distinct_nonmissing_count": 29,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Guest Investment Equity",
+      "meaning": "Equity attributed to a guest investor in the recorded deal.",
+      "units": "percentage points",
+      "dtype": "float64",
+      "missing_count": 1169,
+      "nonmissing_count": 105,
+      "distinct_nonmissing_count": 26,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Guest Name",
+      "meaning": "Guest investor identity recorded with the outcome; excluded from prediction inputs.",
+      "units": "text",
+      "dtype": "str",
+      "missing_count": 1169,
+      "nonmissing_count": 105,
+      "distinct_nonmissing_count": 31,
+      "role": "outcome_never_shown"
+    },
+    {
+      "name": "Barbara Corcoran Present",
+      "meaning": "Source indicator that the investor named in this column was present; missing is unknown, not absence.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 376,
+      "nonmissing_count": 898,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    },
+    {
+      "name": "Mark Cuban Present",
+      "meaning": "Source indicator that the investor named in this column was present; missing is unknown, not absence.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 373,
+      "nonmissing_count": 901,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    },
+    {
+      "name": "Lori Greiner Present",
+      "meaning": "Source indicator that the investor named in this column was present; missing is unknown, not absence.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 373,
+      "nonmissing_count": 901,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    },
+    {
+      "name": "Robert Herjavec Present",
+      "meaning": "Source indicator that the investor named in this column was present; missing is unknown, not absence.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 377,
+      "nonmissing_count": 897,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    },
+    {
+      "name": "Daymond John Present",
+      "meaning": "Source indicator that the investor named in this column was present; missing is unknown, not absence.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 376,
+      "nonmissing_count": 898,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    },
+    {
+      "name": "Kevin O Leary Present",
+      "meaning": "Source indicator that the investor named in this column was present; missing is unknown, not absence.",
+      "units": "indicator; source coding retained",
+      "dtype": "float64",
+      "missing_count": 376,
+      "nonmissing_count": 898,
+      "distinct_nonmissing_count": 2,
+      "role": "context"
+    }
+  ]
+}

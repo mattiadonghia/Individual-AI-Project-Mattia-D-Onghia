@@ -1,0 +1,69 @@
+# Mistakes
+
+<!-- One entry per mistake: what went wrong, how it was found, how it was fixed. -->
+
+## 2026-11-05 (Session 1): files written without approval
+- What went wrong: the agent wrote a full project setup into the folder when only asked to look/plan.
+- How found: the user stopped it. Folder restored to the template (overwritten files rewritten byte for byte, new files deleted).
+- Rule kept: approve the plan before any action that writes files.
+
+## 2026-11-12: "about 277 names inside descriptions" in plan.md is not reproducible
+- What went wrong: plan.md section 2 states ~277 of 1,274 descriptions contain the company name, with no script behind it (breaks the "every number traceable" rule).
+- How found: `src/01_taxonomy.py` (normalised substring match) gives 730 of 1,274 (`results/taxonomy_checks.json`). The first rows show descriptions are "Name - Category", so 730 looks more plausible, but the two methods differ and the 277 method is unknown.
+- Status: open. Treat 277 as unverified; plan.md not edited (needs user approval). Decide how to define "name inside description" before masking.
+
+## 2026-11-12: wrong count stated in chat (15 vs 17)
+- What went wrong: after `01_taxonomy.py` I said 15 of the 22 deal-valuation mismatches were royalty/loan deals, from my own reading of a printed table.
+- How found: the script, rerun with the split built in, gives 17 (`results/taxonomy_checks.json`, `deal_valuation_mismatch_rows_royalty_loan_or_zero_equity`); the other 5 are pure-equity inconsistencies.
+- Lesson: a number typed from reading output by eye is not a result; only the script's file counts.
+
+## 2026-11-12: first prefix rule would have mis-cut a row (caught before writing the script)
+- What went wrong: my exploratory pattern `\w- ` (also catches "word- ") matched "Kid- and life-proof ties" (row 981), which has a legitimate hyphen and no name prefix.
+- How found: listing the rows where the text before the separator did not match the Startup Name, instead of trusting the match count (737 loose vs 734 strict).
+- Fix: `src/02_strip_prefix.py` cuts at " - ", and at "- " only if the text before it matches the Startup Name. Row 981 is left untouched.
+
+## 2026-11-12: DECISION (not a mistake): keep short descriptions, option (a)
+- Context: after removing the "Name - " prefix (`src/02_strip_prefix.py`, `results/strip_prefix_checks.json`): 69 descriptions are empty (68 in season 11, 1 in season 7), 716 of 1,274 (56%) have at most 3 words, median 5 -> 3 words. The plan's "226 with at most 3 words" referred to the original text.
+- Decision by the user: option (a). Go on with the data as it is. No second dataset, no filtering of empty rows.
+- Consequence to state in the write-up: for most pitches the judges see sector + deal terms plus a category-like phrase, so "how much can a model judge from this" is part of the question. Empty descriptions are almost all season 11, so results by season must be read with this in mind.
+- Not done: plan.md not edited (needs approval). Open decisions still in plan.md section 3: judge model, sample, season in baseline, repeated companies.
+- Still open: 8 descriptions keep the company name inside the text (rows 767, 819, 896, 956, 985, 1016, 1172, 1191); recognition risk stays for those.
+
+## 2026-11-12: implementation plan initially under-specified the agents and verification
+- What went wrong: the first proposed plan named broad perspectives but did not specify personalities, total logical profiles or step-by-step verification.
+- How found: the user explicitly asked for those missing details.
+- Fix: revised protocol defines five investors, generic, chair, analyst and auditor; separates profiles from calls and specifies the independent, synthesis, debate and verification stages. The user approved implementation.
+- Prevention: check role count, information access, controls and independent verification before calling a research plan implementation-ready.
+
+## 2026-11-12: implementation checks and limitations
+- Test discovery was initially run before a tests directory existed. Its import error was an absent suite, not failure of existing tests. Added a dedicated suite; actual test results are recorded separately.
+- A documentation patch combining deletion/recreation of the same file was rejected before applying. Replaced it with a single explicit update; the old plan was archived first.
+- Git branch creation was blocked and the permission request declined. Continued in the current folder without commits or history changes.
+- Restricted Claude auth status reported no login. This does not prove the interactive terminal is logged out; live subscription access must be verified before experiments.
+
+## 2026-11-12: judge prompts asked for different JSON keys than the validator accepts
+- What went wrong: `config/agents.json` (common prompt) and `agents/*.md` told every judge to return `evidence_fields` and `missing_fields`; the JSON schema passed to the call and `validate_response` in `src/my_analysis/experiment.py` require `evidence` and `missing`; `plan.md` and `docs/protocol.md` also say `evidence`/`missing`. Every pilot response would have been rejected or retried, spending calls on a wording error.
+- How found: reading config, docs and code side by side while ingesting the updated plan. The docs had flagged it as an open "integration checkpoint", and the 22 existing tests did not catch it because none compared the prompt with the schema.
+- Fix (before any live call, nothing frozen): renamed the two keys in `config/agents.json` and in the eight files in `agents/`; updated the checkpoint notes in `docs/protocol.md` and `docs/runbook.md`; added `test_prompts_name_the_same_response_keys_as_the_validator`. Checked that the new test's conditions fail on the old config (backup compared). Full suite: 22 tests pass before the new one; the new one passes.
+- Prevention: a config/schema consistency test now exists; any later prompt edit must keep it green. `plan.md` was not edited.
+
+## 2026-11-12: generated files that the instructions point to did not exist
+- What went wrong: `AGENTS.md` tells the agent to read `data/README.md`, which did not exist; `plan.md` cites `docs/verification.md`, which still does not exist.
+- How found: listing the folder before trusting the references.
+- Fix so far: ran `src/04_document_data.py` (offline, aggregate-only); it wrote `data/README.md` and `results/data_dictionary.json`; raw and root CSV hashes identical before and after. `docs/verification.md` is NOT created (content is the user's call).
+
+## 2026-11-15: DECISION (not a mistake): plan v2, personas vs plain model
+- Context: the user restated the goal: (1) do personas beat the same model without a persona, (2) how often do predictions match the sharks' real decision. Also asked for a "scribe" agent and said verification is only the comparison with real outcomes.
+- Decision by the user: approved the simplified design. plan.md rewritten; v1 archived byte-identical in `docs/plan-approved-2026-11-12.md`.
+- Choices I proposed and the user accepted: plain panel = 5 independent `generic` calls (same number of calls as personas, so averaging alone cannot explain a gain); scribe = deterministic script, not a model (a model summarizer could distort the record); accuracy always shown next to a train-only majority baseline because the evaluation sample has more deals than no-deals.
+- Disagreement flagged: comparing with Got Deal is the result, not verification of the agent's work. The brief (Verification 20%, session 16 Nov) asks for the headline recomputed without the agent; the plan keeps a user spreadsheet recomputation.
+- Checked: the 50 preselected secondary pitches are all inside the evaluation split (reused for memory probes).
+- Not done yet: code, config/agents.json, docs/protocol.md, docs/runbook.md, agents/README.md still describe v1 (debate, chair, human benchmark). Must be aligned before the pilot.
+
+## 2026-11-15: code aligned to plan v2; three problems found on the way
+- Change: runner now makes 5 persona + 5 generic calls per pitch (no debate/chair); phases preflight, canary, pilot, freeze, evaluation, lock-predictions, memory. Human benchmark gate removed; freeze now needs the user's per-pitch `approved` in `data/derived/pilot_review.csv`. New `src/06_scribe.py` (code, no model); analysis renamed `src/07_analyze.py`, audit `src/08_audit.py`. v1 docs, agent files and agents.json archived byte-identical in `docs/archive-v1/`.
+- Problem 1 (inherited from v1): `src/06_analyze.py` defaulted to seed 2026 and 2000 bootstrap replicates, while plan and `config/protocol.json` say 20261112 and 5000. Found by reading the code against the config. Fix: the analysis now reads both from `config/protocol.json`; a test checks it.
+- Problem 2 (inherited from v1): `lock-predictions` re-ran every call slot, so one call that failed both allowed attempts would block the lock forever, contradicting "missing is reported". Found while rewriting the runner. Fix: slots out of attempts are listed as missing in `predictions_lock.json`; slots with attempts left still block. Test added.
+- Problem 3 (mine, caught by a test before any use): the memory-probe name match treated "Example and Co" and "Example & Co" as different companies. Fix: `&` read as "and", common suffixes dropped. Still approximate: check the raw names in the memory run's scribe log.
+- Also mine, caught by a test: the scribe read `r.repeat` from a pandas row, which is the `Series.repeat` method, not the column.
+- Checks: 28 offline tests pass; dry runs plan 100 (pilot), 2000 (evaluation), 100 (memory) calls; raw CSV SHA-256 unchanged. No live call made; canary not run.

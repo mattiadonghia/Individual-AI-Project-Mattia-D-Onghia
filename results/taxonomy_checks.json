@@ -1,0 +1,28 @@
+{
+  "csv": "Shark Tank US.csv",
+  "n_rows": 1274,
+  "n_columns": 48,
+  "columns_missing_from_csv": [],
+  "columns_without_role": [],
+  "columns_in_more_than_one_role": [],
+  "valuation_requested_mismatch_rows": 2,
+  "valuation_requested_mismatch_index": [
+    610,
+    622
+  ],
+  "deal_valuation_mismatch_rows_all": 22,
+  "deal_valuation_mismatch_rows_royalty_loan_or_zero_equity": 17,
+  "deal_valuation_mismatch_rows_pure_equity": 5,
+  "deal_valuation_mismatch_index_pure_equity": [
+    98,
+    279,
+    548,
+    829,
+    903
+  ],
+  "deal_valuation_mismatch_note": "pure-equity mismatches are source-data inconsistencies (not fixed here); Deal Valuation must not be used as a judge input or as the target",
+  "no_deal_rows_with_any_outcome_field": 0,
+  "deal_rows_without_amount": 0,
+  "name_inside_description_rows": 730,
+  "name_inside_description_note": "normalised substring match; approximate, not a recognition test"
+}

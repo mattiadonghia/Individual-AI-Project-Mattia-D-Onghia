@@ -1,0 +1,1 @@
+predictor,n_total,n,n_missing,failed_attempts,failed_pitches,accuracy,balanced_accuracy,auc,brier,true_deal,false_deal,true_no_deal,false_no_deal

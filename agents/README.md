@@ -1,0 +1,38 @@
+# Profili degli agenti (plan v2)
+
+`plan.md` è il riferimento: leggerlo per primo. Questa cartella spiega in italiano i profili; i prompt inglesi esatti sono in [agents.json](../config/agents.json) e sono gli unici che arrivano al modello. La versione v1 (dibattito, chair, benchmark umano) è archiviata in [docs/archive-v1/](../docs/archive-v1/).
+
+**Stato: configurazione, nessun esperimento eseguito.** Le numerosità sotto sono scelte di disegno, non risultati.
+
+## Ruoli
+
+| ID e scheda | Tipo | Chiamate per pitch | Attenzione principale |
+|---|---|---:|---|
+| [visionary](visionary.md) | investitore | 1 | Possibilità di crescita, dichiarate come ipotesi |
+| [value](value.md) | investitore | 1 | Disciplina economica e termini richiesti |
+| [consumer](consumer.md) | investitore | 1 | Utilità pratica per il cliente |
+| [skeptic](skeptic.md) | investitore | 1 | Rischi operativi e incertezza |
+| [impact](impact.md) | investitore | 1 | Responsabilità sociale e ambientale |
+| [generic](generic.md) | senza personalità | 5 | Nessuna lente: Claude "normale" con lo stesso prompt comune |
+| [analyst](analyst.md) | worker | — | Preparazione e analisi riproducibile |
+| [auditor](auditor.md) | worker | — | Ricalcolo indipendente |
+
+Lo **scriba** non è un agente: è lo script [06_scribe.py](../src/06_scribe.py), che copia ogni risposta (probabilità e motivazione dichiarata) in `results/scribe/RUN/` senza alcuna chiamata a un modello e senza leggere le etichette. Così il registro non può inventare o riassumere male.
+
+Gli investitori sono personaggi fittizi, non imitazioni di persone reali. La personalità cambia l'attenzione, non impone voti. Tutti stimano `p_deal`, la probabilità dell'esito storico `Got Deal`, non «investirei?».
+
+## Le due domande
+
+1. **Personalità contro Claude normale:** media dei cinque investitori contro media delle cinque chiamate `generic`. Stesso numero di risposte, stesso prompt comune, stessa scheda: l'unica differenza è il testo della personalità.
+2. **Accordo con gli squali reali:** ogni pannello confrontato con `Got Deal`, accanto alla baseline "classe più frequente" e alla regressione logistica, entrambe allenate solo sul train.
+
+## Regole di esecuzione
+
+- Modello `claude-sonnet-5-5`, effort medium, solo abbonamento, nessun fallback.
+- Ogni chiamata parte in un **contesto nuovo**, con strumenti, ricerca web, MCP, memoria e hook disabilitati ([transport.py](../src/my_analysis/transport.py)). Nessuna chiamata vede la risposta di un'altra.
+- Il modello vede solo la scheda cieca: `pitch_id`, `industry`, `description`, `ask_amount`, `equity_pct`, `valuation`. Mai nomi, etichette, esiti, questo repository o i risultati.
+- Disabilitare gli strumenti non cancella ciò che il modello ha imparato in addestramento: per questo esistono le sonde di memoria, eseguite dopo il blocco delle previsioni.
+
+## Risposta
+
+Ogni risposta è un oggetto JSON con esattamente `pitch_id`, `p_deal`, `reason`, `evidence`, `missing`. `reason` è la motivazione dichiarata, non il ragionamento interno del modello, che non è osservabile.

@@ -1,0 +1,22 @@
+{
+  "phase": "pilot",
+  "run_id": "pilot-v2",
+  "n_pitches": 10,
+  "live_calls": 0,
+  "mode": "request_plan_only",
+  "model": "claude-sonnet-5-5",
+  "calls_per_pitch": 10,
+  "planned_calls": 100,
+  "pitch_ids": [
+    "p-315ff7c7dcc13126",
+    "p-239458b08cf823a4",
+    "p-7746c6c0306a22c5",
+    "p-6be7dd0a794bf553",
+    "p-f9e4ba40fe876e8b",
+    "p-22adf22e22c3b0e0",
+    "p-4690fe74b8bf81f0",
+    "p-2b8bdbee8ffd037a",
+    "p-b66161242daa4522",
+    "p-3419f8264ec34838"
+  ]
+}

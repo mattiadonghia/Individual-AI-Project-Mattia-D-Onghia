@@ -1,0 +1,28 @@
+{
+  "producer": "src/03_prepare.py",
+  "source_sha256": "b1cc4be605b227e3e159d0a2e903d30564a7b9c088d5e4bc376f62fb91bbc298",
+  "n_rows": 1274,
+  "raw_preserved": true,
+  "no_company_crosses_splits": true,
+  "card_fields": [
+    "pitch_id",
+    "industry",
+    "description",
+    "ask_amount",
+    "equity_pct",
+    "valuation"
+  ],
+  "split_counts": {
+    "train": 1064,
+    "evaluation": 200,
+    "pilot": 10
+  },
+  "secondary_count": 50,
+  "human_count": 30,
+  "empty_descriptions": 69,
+  "remaining_name_matches": 8,
+  "source_valuation_mismatches": 2,
+  "stratification": "bounded random grouped candidates minimizing season/outcome imbalance; not exact strata",
+  "rows_dropped": 0,
+  "row_id_join_validated": true
+}

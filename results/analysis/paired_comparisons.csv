@@ -1,0 +1,1 @@
+candidate,reference,primary,n_total,n,n_missing,candidate_missing,reference_missing,both_missing,n_clusters,accuracy_difference,ci_low,ci_high,candidate_only_correct,reference_only_correct,mcnemar_exact_p,seed,n_boot

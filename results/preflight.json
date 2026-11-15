@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-11-12T10:49:25.786636+00:00",
+  "producer": "src/05_run_experiment.py",
+  "auth": {
+    "loggedIn": true,
+    "authMethod": "claude.ai",
+    "subscriptionType": "pro",
+    "apiProvider": "firstParty"
+  },
+  "live_canary_test": "not_run",
+  "model_verified_by_live_call": false,
+  "subscription_confirmation": false
+}

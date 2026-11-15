@@ -1,0 +1,12 @@
+{
+  "status": "pending",
+  "reason": "no_run_selected",
+  "run_id": null,
+  "primary": "persona_mean minus plain_mean: paired accuracy difference",
+  "threshold": "p_deal >= 0.5",
+  "seed": 20261112,
+  "bootstrap": 5000,
+  "uncertainty": "percentile company-cluster bootstrap; fewer than two clusters has no CI",
+  "mcnemar_note": "descriptive pitch-level exact test; does not account for company clustering",
+  "label_gate": "data/derived/runs/RUN/predictions_lock.json"
+}
