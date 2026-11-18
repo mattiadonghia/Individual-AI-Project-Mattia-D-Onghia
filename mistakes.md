@@ -74,3 +74,11 @@
 - Change requested by the user: the named-recall memory probe runs only where founder names are recorded and none appears in the company name (local check against the raw "Entrepreneur Names"; names never reach a model). Planned counts in `results/dry_run_memory.json`. Limitation: pitches with no recorded founder names are skipped, so fewer named probes.
 - Also mine, caught by a test: after restricting analysis to locked pitches, calls on unlocked pitches were flagged as "unknown IDs"; the check now runs on the full private file.
 - Checks: 31 offline tests pass; raw CSV SHA-256 unchanged. plan.md amended with the user's approval (order, stopping rule, memory probe, schedule).
+
+## 2026-11-18: STATUS at end of session (not a mistake)
+- Done: plan v2 amended and committed (059154c); 31 offline tests pass; dry runs plan pilot 100, evaluation 2000, memory blind 50 + named 28 calls (`results/dry_run_*.json`).
+- Waiting on the user: disable extra usage in the Claude account (Settings → Billing/Usage; exact menu not verified by the agent) and confirm in chat. No live call (canary included) runs before that confirmation.
+- Waiting on the professor (asked by the user): whether company names may be sent in the named memory probe. If not, skip that probe only; nothing else changes.
+- User question answered: claude.ai's web-search setting does not need to be disabled. Judge calls run through the Claude CLI with `--tools ""`, empty MCP config and no user settings (`src/my_analysis/transport.py`); a call is rejected if any tool other than structured output is available or used. The canary is the live check of this.
+- Schedule risk: plan dates were canary/pilot/freeze 18–19 November, evaluation from 20. Each day of delay shortens the evaluation; the fallback is the pre-registered early stop at N >= 150 pitches.
+- Next when resuming: user confirms extra usage → `preflight --confirm-no-extra-usage` → `canary` → pilot (runbook steps 1–2).
