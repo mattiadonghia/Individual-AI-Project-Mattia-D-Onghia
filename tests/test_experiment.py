@@ -108,6 +108,20 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(lock["missing_calls"], ["p-test:initial:generic:4"])
             self.assertEqual(lock["answered_calls"], 9)
 
+    def test_founder_name_check_is_broad_and_unknown_is_not_false(self):
+        check = experiment.founder_in_company_name
+        self.assertTrue(check("Smith Family Foods", "Anna Smith"))
+        self.assertTrue(check("JoJo's Treats", "Jo Bell, Jojo Bell"))
+        self.assertFalse(check("Rocket Socks", "Anna Smith & Bob Lee"))
+        self.assertIsNone(check("Rocket Socks", None))
+        self.assertIsNone(check("Rocket Socks", "  "))
+
+    def test_processing_order_is_by_opaque_id_not_file_order(self):
+        root = Path(__file__).resolve().parent.parent
+        selection, _ = experiment.selected_data(root, "evaluation")
+        self.assertEqual(selection["pitch_id"].tolist(), sorted(selection["pitch_id"]))
+        self.assertGreater(selection["season"].head(20).nunique(), 1)
+
     def test_canary_card_is_valid_and_invented(self):
         experiment.validate_card(experiment.CANARY_CARD)
         self.assertIn("invented", experiment.CANARY_CARD["pitch_id"])

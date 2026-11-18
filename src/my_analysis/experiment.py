@@ -170,13 +170,54 @@ class Runner:
         raise ValueError(f"No valid response for {call_id}; attempts retained")
 
 
+MIN_EVALUATION_PITCHES = 150
+NAME_SEPARATORS = (",", "&", "/", ";", " and ")
+
+
 def selected_data(root, phase):
+    """Pitches of a phase in processing order: sorted by opaque pitch_id.
+
+    pitch_id is a seeded hash of the row index, so this order is random with
+    respect to season, company and outcome. An evaluation stopped early is
+    therefore a random subset (plan v2 stopping rule), not the oldest seasons.
+    """
     private = pd.read_csv(root / "data/derived/private.csv", keep_default_na=False)
     cards = {card["pitch_id"]: card for card in read_jsonl(root / "data/derived/blind.jsonl")}
     selection = private.loc[private["split"].eq("pilot" if phase == "pilot" else "evaluation")]
     if phase == "memory":
         selection = selection.loc[selection["secondary"].astype(str).str.lower().eq("true")]
-    return selection, cards
+    return selection.sort_values("pitch_id", kind="stable"), cards
+
+
+def _letters(value):
+    return "".join(c for c in str(value).casefold() if c.isalnum())
+
+
+def founder_in_company_name(startup_name, entrepreneur_names):
+    """True / False / None (founder names not recorded). Local check; names never reach a model.
+
+    Any founder name part of three or more letters found inside the normalized
+    company name counts as a match. Deliberately broad: a false match only
+    skips one probe.
+    """
+    if entrepreneur_names is None or pd.isna(entrepreneur_names) or not str(entrepreneur_names).strip():
+        return None
+    text = str(entrepreneur_names)
+    for separator in NAME_SEPARATORS:
+        text = text.replace(separator, " ")
+    company = _letters(startup_name)
+    return any(len(_letters(part)) >= 3 and _letters(part) in company for part in text.split())
+
+
+def named_probe_plan(root, selection):
+    """Which memory pitches may receive the company name: founder names known and not in it."""
+    raw = pd.read_csv(Path(root) / "data/raw/Shark Tank US.csv", usecols=["Startup Name", "Entrepreneur Names"])
+    rows = raw.loc[selection["row_index"].to_numpy()]
+    if rows["Startup Name"].astype(str).tolist() != selection["startup_name"].astype(str).tolist():
+        raise ValueError("private.csv row_index no longer matches the raw file")
+    status = [founder_in_company_name(n, e) for n, e in zip(rows["Startup Name"], rows["Entrepreneur Names"])]
+    return pd.Series(["skip_founder_unknown" if v is None else "skip_founder_in_name" if v else "run" for v in status],
+                     index=selection.index)
 
 
 def freeze(root, pilot_run):
@@ -212,19 +253,27 @@ def require_freeze(root):
     return frozen
 
 
-def lock_predictions(root, run_id):
-    """Lock once every evaluation call slot is either answered or out of attempts.
+def lock_predictions(root, run_id, n_pitches=None):
+    """Lock the first n_pitches of the evaluation in processing order (default: all).
 
-    A slot that failed every allowed attempt stays missing (reported, never 'no deal');
-    a slot with attempts left means the run is unfinished and cannot be locked.
+    Every call slot of a locked pitch must be answered or out of attempts; a slot
+    that failed every allowed attempt stays missing (reported, never 'no deal').
+    Stopping early is allowed only at n_pitches >= MIN_EVALUATION_PITCHES, and the
+    locked pitches are always a prefix of the pre-fixed random order.
     """
     root = Path(root)
     require_freeze(root)
     runner = Runner(root, run_id, 0)
     selection, _ = selected_data(root, "evaluation")
+    order = selection["pitch_id"].tolist()
+    if n_pitches is None:
+        n_pitches = len(order)
+    elif not MIN_EVALUATION_PITCHES <= n_pitches <= len(order):
+        raise ValueError(f"An early stop must keep between {MIN_EVALUATION_PITCHES} and {len(order)} pitches")
+    locked = order[:n_pitches]
     slots = [("initial", r, 0) for r in INVESTORS] + [("initial", PLAIN_ROLE, k) for k in range(PLAIN_REPEATS)]
     unfinished, exhausted = [], []
-    for pitch_id in selection["pitch_id"]:
+    for pitch_id in locked:
         for stage, role, repeat in slots:
             call_id = f"{pitch_id}:{stage}:{role}:{repeat}"
             if call_id in runner.success:
@@ -232,15 +281,18 @@ def lock_predictions(root, run_id):
             tries = sum(r["call_id"] == call_id for r in runner.records)
             (exhausted if tries >= runner.config["max_attempts_per_call"] else unfinished).append(call_id)
     if unfinished:
-        raise ValueError(f"{len(unfinished)} evaluation calls still have attempts left; finish the run first")
-    core = [r for r in runner.records if r["stage"] in CORE_STAGES]
+        raise ValueError(f"{len(unfinished)} calls of the first {n_pitches} pitches still have attempts left; finish them first")
+    core = [r for r in runner.records if r["stage"] in CORE_STAGES and r["pitch_id"] in set(locked)]
     record = {"locked_at": now(), "protocol_hash": runner.hash, "core_sha256": digest(core), "run_id": run_id,
-              "answered_calls": len(selection) * len(slots) - len(exhausted), "missing_calls": exhausted}
+              "order": "sorted by opaque pitch_id", "n_pitches": n_pitches, "n_planned": len(order),
+              "pitch_ids": locked, "answered_calls": n_pitches * len(slots) - len(exhausted),
+              "missing_calls": exhausted}
     destination = runner.directory / "predictions_lock.json"
     if destination.exists():
-        if read_json(destination)["core_sha256"] != record["core_sha256"]:
-            raise ValueError("Frozen core predictions changed")
-        return read_json(destination)
+        old = read_json(destination)
+        if old["core_sha256"] != record["core_sha256"] or old["pitch_ids"] != locked:
+            raise ValueError("Predictions already locked with different content or sample")
+        return old
     write_json(destination, record)
     return record
 
@@ -315,22 +367,33 @@ def execute(root, phase, run_id, max_calls=10, dry_run=False):
     selection, cards = selected_data(root, phase)
     for pitch_id in selection["pitch_id"]:
         validate_card(cards[pitch_id])
-    per_pitch = 2 if phase == "memory" else CALLS_PER_PITCH
+    named = named_probe_plan(root, selection) if phase == "memory" else None
     if dry_run:
+        planned = (len(selection) + int(named.eq("run").sum())) if phase == "memory" else CALLS_PER_PITCH * len(selection)
         summary = {"phase": phase, "run_id": run_id, "n_pitches": len(selection), "live_calls": 0,
                    "mode": "request_plan_only", "model": read_json(root / "config/protocol.json")["model"],
-                   "calls_per_pitch": per_pitch, "planned_calls": per_pitch * len(selection),
+                   "order": "sorted by opaque pitch_id (seeded random order)", "planned_calls": planned,
                    "pitch_ids": selection["pitch_id"].tolist()}
+        if phase == "memory":
+            summary["named_probe"] = {k: int(v) for k, v in named.value_counts().sort_index().items()}
+            summary["note"] = ("blind probe on every memory pitch; named probe only where founder names are recorded "
+                               "and none appears in the company name. Counts before the evaluation lock; the live "
+                               "phase keeps only locked pitches.")
+        else:
+            summary["calls_per_pitch"] = CALLS_PER_PITCH
         write_json(root / f"results/dry_run_{phase}.json", summary)
         return summary
     if phase != "pilot":
         require_freeze(root)
     check_subscription(root)
     if phase == "memory":
-        # Memory probes run in their own run directory, only after the evaluation predictions are locked.
+        # Memory probes run in their own run directory, only after the evaluation predictions are locked,
+        # and only on memory pitches that are part of the locked sample.
         lock = root / "data/derived/runs" / run_id.removesuffix("-memory") / "predictions_lock.json"
         if not run_id.endswith("-memory") or not lock.exists():
             raise ValueError("Use --run-id <evaluation-run>-memory after lock-predictions on that evaluation run")
+        keep = selection["pitch_id"].isin(read_json(lock)["pitch_ids"])
+        selection, named = selection.loc[keep], named.loc[keep]
     runner = Runner(root, run_id, max_calls)
     status = "complete"
     try:
@@ -339,7 +402,8 @@ def execute(root, phase, run_id, max_calls=10, dry_run=False):
             call = lambda stage, role, repeat, payload: runner.call(pid, stage, role, repeat, payload)
             if phase == "memory":
                 call("recall_blind", PLAIN_ROLE, 0, {"card": card})
-                call("recall_named", PLAIN_ROLE, 0, {"card": card, "company_name": row["startup_name"]})
+                if named.loc[row.name] == "run":
+                    call("recall_named", PLAIN_ROLE, 0, {"card": card, "company_name": row["startup_name"]})
             else:
                 core_calls(card, call)
     except BudgetReached:

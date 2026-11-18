@@ -1,6 +1,8 @@
 # Shark Tank Replay — approved plan (v2, simplified)
 
-Approved by the user on 2026-11-15. Delivery: **2026-12-03**.
+Approved by the user on 2026-11-15; amended with the user's approval on 2026-11-18
+(random processing order and early-stop rule; named memory probe restricted;
+schedule). Delivery: **2026-12-03**. Claude and Claude Code use confirmed by the user.
 Status: preparation done offline; no live model call yet. Current facts come from results/.
 Previous versions (not findings): docs/plan-approved-2026-11-12.md (v1, debate + chair)
 and docs/plan-original-2026-11-05.md (first draft).
@@ -42,7 +44,8 @@ contrast of prompt conditions on the same cards.
   pitch_id, industry, description, ask_amount, equity_pct, valuation. Never names,
   labels, outcomes, this plan or results.
 - **Calls:** 10 per pitch (5 persona + 5 plain). Pilot 10 pitches = 100 calls;
-  evaluation 200 pitches = 2000 calls; memory probes 50 pitches x 2 = 100 calls.
+  evaluation 200 pitches = 2000 calls; memory probes up to 50 blind + named probes
+  only where allowed (planned counts: results/dry_run_memory.json).
   Retries are extra and logged. Stop on limits; never raise caps to finish faster.
 
 ## Scribe (code, not a model)
@@ -62,6 +65,12 @@ by src/03_prepare.py (company-grouped, no company in two splits): pilot 10,
 evaluation 200, train 1064 (baselines only). The preselected secondary subset of 50
 (inside evaluation, chosen before any prediction) is reused for memory probes.
 The 30-pitch human benchmark is dropped; its files stay on disk unused.
+**Processing order and early stop (fixed 2026-11-18, before any prediction):**
+every phase processes pitches sorted by opaque pitch_id, a seeded hash, so the
+order is random with respect to season, company and outcome. If usage limits
+prevent finishing, the evaluation may be locked at the first N pitches of that
+order, N >= 150 (user's acceptable range 150–300); the analysis and audit then
+use exactly those N. N is chosen by availability, never by looking at results.
 
 ## Analysis (evaluation set, 200 pitches)
 - Primary: paired accuracy difference, persona panel minus plain panel; bootstrap
@@ -78,8 +87,12 @@ The 30-pitch human benchmark is dropped; its files stay on disk unused.
   comparisons use the common denominator of pitches with both panels complete.
 
 ## Memory probes (after predictions are locked)
-On the 50 preselected pitches, in separate fresh sessions: (a) blind card, "do you
-recognize this company?"; (b) company name, "do you remember the outcome?".
+On the 50 preselected pitches that are in the locked sample, in separate fresh
+sessions: (a) blind card, "do you recognize this company?"; (b) company name, "do
+you remember the outcome?". Probe (b) runs only where the dataset records founder
+names and none of them appears in the company name (local code check; the names
+never reach a model). Pitches without recorded founder names are skipped too:
+fewer named probes, stated as a limitation.
 Recognition is scored separately from accuracy. An association between recall and
 accuracy is reported, not read as proof that memory caused it.
 
@@ -109,6 +122,6 @@ persona repetition, chair order reversal, sycophancy framing test. Code, config
 and docs aligned on 2026-11-15; v1 documents archived in docs/archive-v1/.
 
 ## Schedule
-Code alignment done 15 November; canary, pilot, review, freeze 16–18; evaluation and
-memory probes 19–25; analysis, audit, recomputation 26–29; writing 30 November–
-2 December; delivery 3 December 2026. Never fabricate runs, reviews or checks.
+Code alignment done 15 November; amendments 18 November; canary, pilot, review,
+freeze 18–19; evaluation and memory probes 20–26; analysis, audit, recomputation
+27–29; writing 30 November–2 December; delivery 3 December 2026. Never fabricate runs, reviews or checks.

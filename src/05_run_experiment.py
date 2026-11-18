@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--pilot-run", default="pilot-v2")
     parser.add_argument("--max-calls", type=int, default=10)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--n-pitches", type=int, help="lock-predictions only: lock the first N evaluation pitches in the fixed random order (>= 150); default all")
     parser.add_argument("--confirm-no-extra-usage", action="store_true", help="Only use after personally verifying account extra usage is disabled")
     args = parser.parse_args()
     if args.max_calls < 1:
@@ -30,7 +31,7 @@ def main():
         elif args.phase == "freeze":
             result = freeze(ROOT, args.pilot_run)
         elif args.phase == "lock-predictions":
-            result = lock_predictions(ROOT, args.run_id)
+            result = lock_predictions(ROOT, args.run_id, args.n_pitches)
         elif args.phase == "status":
             path = ROOT / f"data/derived/runs/{args.run_id}/status.json"
             result = read_json(path) if path.exists() else {"status": "not_started", "run_id": args.run_id}

@@ -31,7 +31,8 @@ Gli investitori sono personaggi fittizi, non imitazioni di persone reali. La per
 - Modello `claude-sonnet-5-5`, effort medium, solo abbonamento, nessun fallback.
 - Ogni chiamata parte in un **contesto nuovo**, con strumenti, ricerca web, MCP, memoria e hook disabilitati ([transport.py](../src/my_analysis/transport.py)). Nessuna chiamata vede la risposta di un'altra.
 - Il modello vede solo la scheda cieca: `pitch_id`, `industry`, `description`, `ask_amount`, `equity_pct`, `valuation`. Mai nomi, etichette, esiti, questo repository o i risultati.
-- Disabilitare gli strumenti non cancella ciò che il modello ha imparato in addestramento: per questo esistono le sonde di memoria, eseguite dopo il blocco delle previsioni.
+- Disabilitare gli strumenti non cancella ciò che il modello ha imparato in addestramento: per questo esistono le sonde di memoria, eseguite dopo il blocco delle previsioni. La sonda con il nome dell'azienda si fa solo se nel dataset ci sono i nomi dei fondatori e nessuno compare nel nome dell'azienda (controllo fatto dal codice in locale).
+- I pitch vengono elaborati in un ordine casuale fissato (per `pitch_id`): se i limiti d'uso fermano la valutazione, i primi N pitch (almeno 150) restano un campione casuale.
 
 ## Risposta
 

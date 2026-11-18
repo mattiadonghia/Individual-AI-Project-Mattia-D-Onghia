@@ -29,7 +29,8 @@ in the file only so `src/03_prepare.py` reproduces the same partitions.
 | persona | visionary, value, consumer, skeptic, impact | 0 | initial |
 | plain | generic | 0, 1, 2, 3, 4 | initial |
 
-All ten calls are independent; the payload is only the card. Call id is
+All ten calls are independent; the payload is only the card. Every phase
+processes pitches sorted by opaque pitch_id (seeded random order). Call id is
 `pitch:stage:role:repeat`. Retries are bounded; failures are kept, never
 replaced, and never counted as "no deal".
 
@@ -46,10 +47,12 @@ replaced, and never counted as "no deal".
    protocol hash and all verdicts `approved`. Hashes config, cards, sample and code.
 6. `evaluation --run-id RUN`: 200 pitches, 2000 calls; refuses to run if anything
    hashed changed after freeze.
-7. `lock-predictions --run-id RUN`: writes `predictions_lock.json`; analysis
-   refuses to join labels before it exists.
-8. `memory --run-id RUN-memory`: the 50 preselected pitches, two probes each
-   (blind recognition; named outcome recall), only after the lock.
+7. `lock-predictions --run-id RUN [--n-pitches N]`: writes `predictions_lock.json`
+   with the locked pitch list (all, or the first N >= 150 in the fixed order if
+   usage limits stop the run). Analysis and audit use only those pitches.
+8. `memory --run-id RUN-memory`: preselected pitches that are in the lock. Blind
+   recognition on each; named outcome recall only where founder names are
+   recorded and none appears in the company name (checked locally).
 
 `--max-calls` caps each invocation; a paused run resumes from stored calls.
 

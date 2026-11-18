@@ -47,9 +47,11 @@ def audit(root, run_id=None):
         calls_path = (base / run_id / "calls.jsonl").resolve()
         if not calls_path.is_relative_to(base):
             raise ValueError("invalid run path")
-        if not (base / run_id / "predictions_lock.json").is_file():
+        lock_path = base / run_id / "predictions_lock.json"
+        if not lock_path.is_file():
             report["reason"] = "predictions_not_locked"
             return finish()
+        locked = set(json.loads(lock_path.read_text())["pitch_ids"])
         private_path = root / "data/derived/private.csv"
         directory = root / "results/analysis"
         paths = [calls_path, private_path, directory / "analysis_status.json",
@@ -73,7 +75,9 @@ def audit(root, run_id=None):
             raise ValueError("invalid or cross-split company groups")
         if not private.got_deal.isin([0, 1]).all():
             raise ValueError("invalid binary outcomes")
-        evaluation = private.loc[private["split"] == "evaluation"].set_index("pitch_id")
+        evaluation = private.loc[(private["split"] == "evaluation") & private.pitch_id.isin(locked)].set_index("pitch_id")
+        if len(evaluation) != len(locked):
+            raise ValueError("lock lists pitches outside the evaluation split")
 
         successes, seen = {}, set()
         for line in calls_path.read_text().splitlines():

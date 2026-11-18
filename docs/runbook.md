@@ -42,7 +42,9 @@ uv run python src/05_run_experiment.py evaluation --run-id eval-v2 --max-calls 2
 uv run python src/05_run_experiment.py status --run-id eval-v2
 ```
 Repeat the evaluation command until complete (it resumes; usage limits may need
-pauses between invocations). Never raise the cap to finish faster.
+pauses between invocations). Never raise the cap to finish faster. If time runs
+out, lock the first N >= 150 pitches of the fixed order with `--n-pitches N`
+(decided by how far the run got, never by results).
 ```sh
 uv run python src/05_run_experiment.py lock-predictions --run-id eval-v2
 uv run python src/06_scribe.py --run-id eval-v2
@@ -51,6 +53,7 @@ uv run python src/06_scribe.py --run-id eval-v2
 ## 4. Memory probes (after the lock)
 ```sh
 uv run python src/05_run_experiment.py memory --run-id eval-v2-memory --max-calls 100
+# named probe only for companies whose name contains no recorded founder name
 uv run python src/06_scribe.py --run-id eval-v2-memory
 ```
 

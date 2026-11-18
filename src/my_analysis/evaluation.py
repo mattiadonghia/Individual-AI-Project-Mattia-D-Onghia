@@ -351,12 +351,12 @@ def selected_run(root, run_id):
     return path
 
 
-def predictions_locked(root, run_id):
-    """Labels are joined only after lock-predictions wrote this file for the run."""
+def predictions_lock(root, run_id):
+    """The run's lock record, or None. Labels are joined only for the pitches it lists."""
     path = Path(root) / "data/derived/runs" / run_id / "predictions_lock.json"
     if not path.is_file():
-        return False
+        return None
     value = json.loads(path.read_text())
-    if not isinstance(value, dict) or value.get("run_id") != run_id:
-        raise ValueError("predictions_lock.json does not belong to this run")
-    return True
+    if not isinstance(value, dict) or value.get("run_id") != run_id or not value.get("pitch_ids"):
+        raise ValueError("predictions_lock.json does not belong to this run or lists no pitches")
+    return value

@@ -10,7 +10,8 @@ Primary: paired accuracy of persona_mean minus plain_mean (mean of five p_deal,
 deal if >= 0.5), company-cluster bootstrap. Also: agreement of each panel with
 the recorded Got Deal, baselines trained on train rows only, descriptive
 subgroups, and memory probes from run RUN-memory when present.
-Labels are joined only after data/derived/runs/RUN/predictions_lock.json exists.
+Labels are joined only after data/derived/runs/RUN/predictions_lock.json exists,
+and only for the pitches it lists (all 200, or an early-stop prefix >= 150).
 No run-id means pending, never "latest". This script never invokes a model.
 """
 from __future__ import annotations
@@ -28,7 +29,7 @@ import pandas as pd
 from my_analysis.evaluation import (
     BASELINES, COMPARISONS, PERSONAS, PLAIN, PLAIN_REPEATS, PREDICTORS, PRIMARY, CallBook,
     calibration_table, fit_baselines, load_private, model_predictions, normalized_company,
-    paired_accuracy, predictions_locked, probability_metrics, read_jsonl, selected_run,
+    paired_accuracy, predictions_lock, probability_metrics, read_jsonl, selected_run,
 )
 
 METRIC_COLUMNS = ["predictor", "n_total", "n", "n_missing", "failed_attempts", "failed_pitches",
@@ -46,7 +47,7 @@ PREDICTION_COLUMNS = [*IDENTITY_COLUMNS, *PREDICTORS, *BASELINES, "persona_sd", 
 SPREADSHEET_COLUMNS = ["pitch_id", "got_deal", *(f"persona_{r}" for r in PERSONAS), *PLAIN]
 SUBGROUP_COLUMNS = ["subgroup", "value", "n", "persona_mean_accuracy", "plain_mean_accuracy",
                     "baseline_majority_accuracy"]
-MEMORY_COLUMNS = ["pitch_id", "blind_company_given", "blind_company_matches", "blind_outcome",
+MEMORY_COLUMNS = ["pitch_id", "named_probe_run", "blind_company_given", "blind_company_matches", "blind_outcome",
                   "named_outcome", "named_outcome_correct", "persona_mean_correct", "plain_mean_correct"]
 TABLES = {"metrics": METRIC_COLUMNS, "paired_comparisons": PAIR_COLUMNS,
           "calibration": CALIBRATION_COLUMNS, "predictions": PREDICTION_COLUMNS,
@@ -153,14 +154,17 @@ def memory_table(root, run_id, frame, private):
     truth = private.set_index("pitch_id")
     decided = frame.set_index("pitch_id")
     rows = []
+    evaluated = set(frame.pitch_id)
     for pitch in private.loc[private.secondary.astype(str).str.lower().eq("true"), "pitch_id"]:
+        if pitch not in evaluated:
+            continue
         blind, named = book.record(pitch, "recall_blind"), book.record(pitch, "recall_named")
         name = blind["response"]["company_name"] if blind else None
         real = name_key(truth.loc[pitch, "startup_name"])
         given = name_key(name)
         named_outcome = named["response"]["known_outcome"] if named else None
         rows.append(dict(
-            pitch_id=pitch,
+            pitch_id=pitch, named_probe_run=named is not None,
             blind_company_given=None if blind is None else bool(given),
             blind_company_matches=None if blind is None else bool(given and real and (given in real or real in given)),
             blind_outcome=blind["response"]["known_outcome"] if blind else None,
@@ -206,7 +210,8 @@ def analyze(root, run_id=None, *, seed=None, n_boot=None):
             status["reason"] = "inputs_pending"
             write_status(directory, status)
             return status
-        if not predictions_locked(root, run_id):
+        lock = predictions_lock(root, run_id)
+        if lock is None:
             status["reason"] = "predictions_not_locked"
             write_status(directory, status)
             return status
@@ -215,6 +220,13 @@ def analyze(root, run_id=None, *, seed=None, n_boot=None):
         book = CallBook(records)
         if {r["pitch_id"] for r in records} - set(private.pitch_id):
             raise ValueError("calls contain unknown pitch IDs")
+        locked = set(lock["pitch_ids"])
+        if locked - set(private.loc[private["split"] == "evaluation", "pitch_id"]):
+            raise ValueError("lock lists pitches outside the evaluation split")
+        # Keep training rows for the baselines; evaluation rows only if locked.
+        private = private.loc[(private["split"] != "evaluation") | private.pitch_id.isin(locked)].copy()
+        status["locked_pitches"] = len(locked)
+        status["planned_pitches"] = lock.get("n_planned")
         evaluation = private.loc[private["split"] == "evaluation"].copy()
         try:
             baselines, baseline_metadata = fit_baselines(private)

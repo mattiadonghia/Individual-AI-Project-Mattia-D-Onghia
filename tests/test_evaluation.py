@@ -208,7 +208,8 @@ class PipelineTests(unittest.TestCase):
         self.run_dir.mkdir(parents=True)
         (self.run_dir / "calls.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
         if lock:
-            (self.run_dir / "predictions_lock.json").write_text('{"run_id": "synthetic"}')
+            (self.run_dir / "predictions_lock.json").write_text(
+                json.dumps({"run_id": "synthetic", "pitch_ids": ["e1", "e2", "e3"], "n_planned": 3}))
         return records
 
     def test_pending_without_run_never_autoselects(self):
@@ -257,6 +258,18 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(pd.isna(sheet.loc["e3", "plain_1"]))
         self.assertFalse(pd.read_csv(directory / "subgroups.csv").empty)
 
+    def test_early_stop_analyzes_only_locked_pitches(self):
+        self.populate()
+        (self.run_dir / "predictions_lock.json").write_text(
+            json.dumps({"run_id": "synthetic", "pitch_ids": ["e1", "e2"], "n_planned": 3}))
+        status = self.analysis.analyze(self.root, "synthetic")
+        self.assertEqual(status["n_evaluation"], 2)
+        self.assertEqual(status["locked_pitches"], 2)
+        predictions = pd.read_csv(self.root / "results/analysis/predictions.csv")
+        self.assertEqual(sorted(predictions.pitch_id), ["e1", "e2"])
+        audit = script_module("08_audit.py")
+        self.assertEqual(audit.audit(self.root, "synthetic")["status"], "pass")
+
     def test_memory_probes_are_scored_separately(self):
         self.populate()
         memory = self.derived / "runs/synthetic-memory"
@@ -266,7 +279,8 @@ class PipelineTests(unittest.TestCase):
                         status="ok", model="synthetic", protocol_hash="protocol", prompt_hash="prompt",
                         response=dict(pitch_id=pitch, company_name=name, known_outcome=outcome, reason="r"))
         rows = [recall("e1", "recall_blind", "Example and Co 1", None), recall("e1", "recall_named", None, 1),
-                recall("e2", "recall_blind", None, None), recall("e2", "recall_named", None, 1)]
+                recall("e2", "recall_blind", None, None), recall("e2", "recall_named", None, 1),
+                recall("e3", "recall_blind", None, None)]
         (memory / "calls.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
         status = self.analysis.analyze(self.root, "synthetic")
         self.assertEqual(status["memory_probes"], "analyzed")
@@ -276,6 +290,8 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(table.loc["e2", "blind_company_given"])
         self.assertFalse(table.loc["e2", "named_outcome_correct"])
         self.assertNotIn("startup_name", table.columns)
+        self.assertFalse(table.loc["e3", "named_probe_run"])
+        self.assertTrue(pd.isna(table.loc["e3", "named_outcome_correct"]))
 
     def test_independent_audit_detects_tampering(self):
         audit = script_module("08_audit.py")
