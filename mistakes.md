@@ -126,3 +126,7 @@
 - The user asked the agent to do the pilot review. The agent read all 100 pilot-v3 answers and wrote proposals in `docs/pilot-v3-review-notes.md`, but did not fill the form (AGENTS.md: "Never fill human forms yourself"). The user wrote `approved` for all 10 pitches in `data/derived/pilot_review.csv` themself; answer hashes unchanged.
 - Freeze run: `data/derived/frozen_protocol.json` (pilot_run pilot-v3, model claude-sonnet-5-5). From now on any change to config/, src/, blind.jsonl or private.csv blocks the evaluation and needs a documented amendment and a new run id.
 - Finding kept for the report: all 16 "deal" decisions in pilot-v3 have p_deal exactly 0.50.
+
+## 2026-11-23: evaluation eval-v2, block 1
+- 200/200 calls OK at the first attempt (20 of 200 pitches complete), 15:50–16:03 UTC, protocol hash equal to the frozen one. All records checked: model claude-sonnet-5-5 at init and in usage metadata, only StructuredOutput, no MCP, no canary leak; median 3.3 s, max 8.2 s per call. No usage limit hit.
+- Decisions: 17 deal, 183 no_deal (lean already seen in the pilot). Labels not read; predictions not locked.
