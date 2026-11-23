@@ -112,3 +112,9 @@
 - Protocol version shark-tank-replay-v2.1; the new pilot uses run id `pilot-v3`. `pilot-v2` stays untouched as evidence; the runner refuses to mix runs from different protocol hashes.
 - Risk stated before running: a forced choice may still lean "no_deal" on almost every pitch; the new pilot will show it, and labels stay unread until the evaluation lock.
 - Checks: 32 offline tests pass (new: vote follows decisions not probabilities; invalid or missing decision rejected). plan.md amended with the user's choice.
+
+## 2026-11-23: second pilot (pilot-v3): forced decision did not remove the no-deal lean
+- Run: 100/100 calls OK at the first attempt, 12:55–13:03 UTC; all records checked (model, only StructuredOutput, no MCP, no leak); median 4.6 s, max 7.6 s per call. Scribe: `results/scribe/pilot-v3/`. Labels still unread.
+- Decisions: 84 no_deal, 16 deal (persona 6 of 50, plain 10 of 50; skeptic and value never chose deal). p_deal still 0.30–0.50; no decision contradicts the side of p_deal; "deal" appears only among the 23 answers at exactly 0.50. Panel majority: deal on 1 of 10 pitches for both panels; the two panels never disagree.
+- Meaning: the risk stated before the run happened. The forced choice follows the probability; the model leans to "no deal" when the card is thin. With deals the majority in the data (results/data_dictionary.json), both panels will score close to the no-deal share and the persona-plain contrast will be near zero by construction.
+- Status: options presented to the user (freeze as is and report the lean as a finding, or give judges the training base rate, which needs a change to the AGENTS.md rule "never give judges labels"). No further prompt tweaks without a decision: iterating until the output "looks right" would be tuning.
