@@ -82,3 +82,10 @@
 - User question answered: claude.ai's web-search setting does not need to be disabled. Judge calls run through the Claude CLI with `--tools ""`, empty MCP config and no user settings (`src/my_analysis/transport.py`); a call is rejected if any tool other than structured output is available or used. The canary is the live check of this.
 - Schedule risk: plan dates were canary/pilot/freeze 18–19 November, evaluation from 20. Each day of delay shortens the evaluation; the fallback is the pre-registered early stop at N >= 150 pitches.
 - Next when resuming: user confirms extra usage → `preflight --confirm-no-extra-usage` → `canary` → pilot (runbook steps 1–2).
+
+## 2026-11-23: DELIVERABLES announced by the professor (not a mistake)
+- Due: Sunday 6 December 2026, 11:59 p.m. (plan.md still says 3 December; to update only with the user's approval).
+- Submit: one GitHub repository, everything inside it; on Blackboard (Individual AI assignment) post the repo link plus a zip of the repo.
+- Repo must contain: (1) code of the agents; (2) README explaining the structure and where each part is; (3) error analysis (.md or PDF): errors found, where, how analysed; (4) one-page reflection (.md or PDF) following the reflection points in the syllabus.
+- Gaps found today: README.md is empty; no error-analysis document (mistakes.md is a raw log, not the analysis); no reflection; no GitHub remote; .gitignore excludes the raw CSV, data/derived/private.csv and data/derived/runs/ (the call records are the evidence for every result), which conflicts with "everything inside the repo"; the syllabus reflection points are not in the workspace.
+- Status: still no live call (no canary, no pilot); extra usage not yet confirmed. Questions for the professor and the week plan: docs/todo-week.md.
