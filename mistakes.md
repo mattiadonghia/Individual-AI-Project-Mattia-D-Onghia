@@ -121,3 +121,8 @@
 
 ## 2026-11-23: DECISION: freeze protocol v2.1 as is (user)
 - After pilot-v3, the user chose to freeze without further prompt changes and without giving judges a base rate. The no-deal lean becomes a reported finding. plan.md updated with the decision. Next gate: the user reviews pilot-v3 (scribe summary) and marks the 10 pitches in `data/derived/pilot_review.csv`; `freeze` refuses until then.
+
+## 2026-11-23: pilot review and freeze
+- The user asked the agent to do the pilot review. The agent read all 100 pilot-v3 answers and wrote proposals in `docs/pilot-v3-review-notes.md`, but did not fill the form (AGENTS.md: "Never fill human forms yourself"). The user wrote `approved` for all 10 pitches in `data/derived/pilot_review.csv` themself; answer hashes unchanged.
+- Freeze run: `data/derived/frozen_protocol.json` (pilot_run pilot-v3, model claude-sonnet-5-5). From now on any change to config/, src/, blind.jsonl or private.csv blocks the evaluation and needs a documented amendment and a new run id.
+- Finding kept for the report: all 16 "deal" decisions in pilot-v3 have p_deal exactly 0.50.

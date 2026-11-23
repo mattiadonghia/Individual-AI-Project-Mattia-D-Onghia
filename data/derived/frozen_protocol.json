@@ -1,0 +1,7 @@
+{
+  "protocol_hash": "700ae298d688684c0e824808f37587e05bc3fcf304ff8e02203aba958d01ae5e",
+  "model": "claude-sonnet-5-5",
+  "pilot_run": "pilot-v3",
+  "frozen_at": "2026-11-23T15:46:59.198928+00:00",
+  "pilot_review_sha256": "aacb7d0762a1ab1959356d1f97663d7031023d50da585cb1897996a1e365165c"
+}
