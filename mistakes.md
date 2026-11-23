@@ -89,3 +89,6 @@
 - Repo must contain: (1) code of the agents; (2) README explaining the structure and where each part is; (3) error analysis (.md or PDF): errors found, where, how analysed; (4) one-page reflection (.md or PDF) following the reflection points in the syllabus.
 - Gaps found today: README.md is empty; no error-analysis document (mistakes.md is a raw log, not the analysis); no reflection; no GitHub remote; .gitignore excludes the raw CSV, data/derived/private.csv and data/derived/runs/ (the call records are the evidence for every result), which conflicts with "everything inside the repo"; the syllabus reflection points are not in the workspace.
 - Status: still no live call (no canary, no pilot); extra usage not yet confirmed. Questions for the professor and the week plan: docs/todo-week.md.
+
+## 2026-11-23: manual check sheet for the user (not a mistake)
+- The brief (session 5 Nov) asks for the agent's data claims checked by hand; the log showed no such check. Added `src/09_manual_check_sheet.py`, which writes `results/manual_check_sheet.md` (6 claims, AI values read from results files, spreadsheet steps) and a blank form `data/derived/manual_checks.csv` that it never overwrites. The agent does not fill the form.

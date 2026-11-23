@@ -1,0 +1,7 @@
+claim_id,claim,ai_value,your_value,match,checked_on,notes
+C1,The raw file has this many pitch rows and columns,"1274 rows, 48 columns",,,,
+C2,Total Deal Amount is empty exactly for the no-deal pitches,"509 empty, 765 filled; no-deal rows with any outcome field: 0",,,,
+C3,There are this many distinct industries,16,,,,
+C4,Rows where Valuation Requested differs by more than 1% from ask / (equity / 100),"2 rows: spreadsheet rows 612, 624",,,,
+C5,Descriptions that become empty after removing the 'Name - ' prefix,"69 rows; by season: season 7: 1, season 11: 68",,,,
+C6,Descriptions that still contain the company name after the prefix is removed,"8 rows: spreadsheet rows 769, 821, 898, 958, 987, 1018, 1174, 1193",,,,
