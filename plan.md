@@ -41,6 +41,11 @@ contrast of prompt conditions on the same cards.
   pilot every p_deal was between 0.30 and 0.50, so "mean >= 0.5" made almost every
   panel say "no deal" and the contrast hinged on values exactly at 0.50. The share
   of answers whose decision contradicts the side of p_deal is reported.
+- **Decision after the second pilot (user, 2026-11-23):** pilot-v3 still leaned to
+  "no deal" (84 of 100 decisions; both panels agreed on all 10 pitches). The design
+  is frozen as is: no base rate is given to judges and prompts are not tuned further.
+  The lean is reported as a finding; AUC on mean p_deal shows whether a panel ranks
+  pitches better even when its choices rarely change. Pilot labels were never read.
 - **Model:** claude-sonnet-5-5, effort medium, via subscription; no fallback, no
   extra usage. Professor's exception recorded in config/protocol.json; keep written proof.
   The CLI exposes no temperature setting: variation between the five plain calls is

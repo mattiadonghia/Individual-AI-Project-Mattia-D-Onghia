@@ -118,3 +118,6 @@
 - Decisions: 84 no_deal, 16 deal (persona 6 of 50, plain 10 of 50; skeptic and value never chose deal). p_deal still 0.30–0.50; no decision contradicts the side of p_deal; "deal" appears only among the 23 answers at exactly 0.50. Panel majority: deal on 1 of 10 pitches for both panels; the two panels never disagree.
 - Meaning: the risk stated before the run happened. The forced choice follows the probability; the model leans to "no deal" when the card is thin. With deals the majority in the data (results/data_dictionary.json), both panels will score close to the no-deal share and the persona-plain contrast will be near zero by construction.
 - Status: options presented to the user (freeze as is and report the lean as a finding, or give judges the training base rate, which needs a change to the AGENTS.md rule "never give judges labels"). No further prompt tweaks without a decision: iterating until the output "looks right" would be tuning.
+
+## 2026-11-23: DECISION: freeze protocol v2.1 as is (user)
+- After pilot-v3, the user chose to freeze without further prompt changes and without giving judges a base rate. The no-deal lean becomes a reported finding. plan.md updated with the decision. Next gate: the user reviews pilot-v3 (scribe summary) and marks the 10 pitches in `data/derived/pilot_review.csv`; `freeze` refuses until then.
