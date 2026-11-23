@@ -1,0 +1,9 @@
+{
+  "producer": "src/05_run_experiment.py",
+  "run_id": "canary",
+  "checked_at": "2026-11-23T12:08:55.172757+00:00",
+  "card": "invented, not from the dataset",
+  "model_requested": "claude-sonnet-5-5",
+  "status": "pass",
+  "attempt_status": "ok"
+}

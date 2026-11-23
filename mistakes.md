@@ -92,3 +92,9 @@
 
 ## 2026-11-23: manual check sheet for the user (not a mistake)
 - The brief (session 5 Nov) asks for the agent's data claims checked by hand; the log showed no such check. Added `src/09_manual_check_sheet.py`, which writes `results/manual_check_sheet.md` (6 claims, AI values read from results files, spreadsheet steps) and a blank form `data/derived/manual_checks.csv` that it never overwrites. The agent does not fill the form.
+
+## 2026-11-23: access gate passed; canary live call OK (not a mistake)
+- User confirmed in chat that extra usage (now "usage credits", Settings → Usage) is handled; recorded with `preflight --confirm-no-extra-usage` (`data/derived/subscription_check.json`, gitignored). Login: claude.ai, Pro.
+- Before any live call, checked that the installed CLI (2.1.322) supports every flag used in `src/my_analysis/transport.py`, so a flag error could not burn the canary's attempts.
+- Canary (`results/canary.json`: pass), checked by reading the stored record, not only the status: 1 attempt; requested and returned model claude-sonnet-5-5 (init event and usage metadata); tools available: only StructuredOutput; no MCP server; the hidden canary file did not leak; no stderr; answer valid and on the invented card only. `results/preflight.json` now shows the model verified by a live call.
+- Not yet measured: how many calls the Pro plan allows per usage window; the pilot (100 calls) will show it.

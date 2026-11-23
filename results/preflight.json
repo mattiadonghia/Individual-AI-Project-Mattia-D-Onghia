@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-12T10:49:25.786636+00:00",
+  "checked_at": "2026-11-23T12:09:14.487428+00:00",
   "producer": "src/05_run_experiment.py",
   "auth": {
     "loggedIn": true,
@@ -7,7 +7,7 @@
     "subscriptionType": "pro",
     "apiProvider": "firstParty"
   },
-  "live_canary_test": "not_run",
-  "model_verified_by_live_call": false,
-  "subscription_confirmation": false
+  "live_canary_test": "pass",
+  "model_verified_by_live_call": true,
+  "subscription_confirmation": true
 }
