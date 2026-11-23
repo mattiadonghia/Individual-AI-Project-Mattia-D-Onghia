@@ -105,3 +105,10 @@
 - Flaw: every p_deal is between 0.30 and 0.50; only 30 of 100 answers reach 0.5, and they are exactly 0.50. With the rule "deal if panel mean >= 0.5", every persona panel in the pilot predicts "no deal", and the plain panel says "deal" only where several answers sit exactly at 0.50. The primary accuracy contrast would therefore be decided by tiny differences at the 0.5 boundary, i.e. mostly noise. The rule came from v1 and I kept it in v2 without anticipating that a cautious prompt with no base rate makes the model hedge near or below 0.5.
 - Why it matters: in the full dataset deals are the majority (765 of 1274, results/data_dictionary.json), so a panel that almost always says "no deal" will look worse than "always deal" for a reason unrelated to personas.
 - Status: options presented to the user; no change made, nothing frozen. Pilot labels still unread.
+
+## 2026-11-23: fix for the decision-rule flaw (user chose option A)
+- Each judge now returns a forced `decision` ("deal" / "no_deal") besides p_deal (schema, validator, common prompt, stage instruction). Panel choice = majority of five decisions (>= 3 deal); primary = persona_vote minus plain_vote. Mean p_deal stays for AUC, Brier, calibration. Analysis reports how many answers' decision contradicts the side of p_deal. Scribe shows each decision and the deal-vote count.
+- Rejected alternative: telling judges the base rate of deals (outcome information the plan excludes). Rejected alternative B (AUC as primary): harder to explain and to recompute in a spreadsheet.
+- Protocol version shark-tank-replay-v2.1; the new pilot uses run id `pilot-v3`. `pilot-v2` stays untouched as evidence; the runner refuses to mix runs from different protocol hashes.
+- Risk stated before running: a forced choice may still lean "no_deal" on almost every pitch; the new pilot will show it, and labels stay unread until the evaluation lock.
+- Checks: 32 offline tests pass (new: vote follows decisions not probabilities; invalid or missing decision rejected). plan.md amended with the user's choice.

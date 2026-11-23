@@ -2,7 +2,8 @@
 
 Approved by the user on 2026-11-15; amended with the user's approval on 2026-11-18
 (random processing order and early-stop rule; named memory probe restricted;
-schedule). Delivery: **2026-12-03**. Claude and Claude Code use confirmed by the user.
+schedule); amended again on 2026-11-23 after the first pilot (forced decision,
+majority vote as primary, see "Aggregation"). Delivery: **2026-12-03**. Claude and Claude Code use confirmed by the user.
 Status: preparation done offline; no live model call yet. Current facts come from results/.
 Previous versions (not findings): docs/plan-approved-2026-11-12.md (v1, debate + chair)
 and docs/plan-original-2026-11-05.md (first draft).
@@ -19,8 +20,8 @@ Personas could help by making the model attend to different parts of the card
 could also hurt: a persona adds a bias unrelated to the outcome, and averaging five
 biased views need not cancel it. Five plain calls of the same model may barely
 differ, so their average may add little information.
-Primary hypothesis (directional): persona panel accuracy minus plain panel accuracy
-is positive. Estimate with a 95% company-cluster bootstrap interval (5000 replicates).
+Primary hypothesis (directional): accuracy of the persona panel's majority choice
+minus that of the plain panel is positive. Estimate with a 95% company-cluster bootstrap interval (5000 replicates).
 An interval entirely below zero contradicts the hypothesis; one including zero is
 inconclusive, not "no difference". Matching the sharks is agreement with a TV outcome,
 not investment quality or future returns. No causal claims beyond the randomized
@@ -33,8 +34,13 @@ contrast of prompt conditions on the same cards.
   independent calls per pitch, identical prompt. Both panels receive the same
   common prompt and card; the only difference is the persona text. This keeps the
   number of calls equal, so a gain cannot come from averaging more answers.
-- **Aggregation (fixed now):** panel probability = mean of the five p_deal; panel
-  prediction = deal if mean >= 0.5. Majority vote reported as a secondary check.
+- **Aggregation (fixed 2026-11-23, before any evaluation call or label):** each call
+  returns p_deal and a forced decision, "deal" or "no_deal" (the outcome it judges
+  more likely). Panel choice = deal if at least 3 of 5 decisions are deal (no ties).
+  Mean p_deal per panel is kept for AUC, Brier and calibration. Reason: in the first
+  pilot every p_deal was between 0.30 and 0.50, so "mean >= 0.5" made almost every
+  panel say "no deal" and the contrast hinged on values exactly at 0.50. The share
+  of answers whose decision contradicts the side of p_deal is reported.
 - **Model:** claude-sonnet-5-5, effort medium, via subscription; no fallback, no
   extra usage. Professor's exception recorded in config/protocol.json; keep written proof.
   The CLI exposes no temperature setting: variation between the five plain calls is
@@ -73,8 +79,8 @@ order, N >= 150 (user's acceptable range 150–300); the analysis and audit then
 use exactly those N. N is chosen by availability, never by looking at results.
 
 ## Analysis (evaluation set, 200 pitches)
-- Primary: paired accuracy difference, persona panel minus plain panel; bootstrap
-  over companies.
+- Primary: paired accuracy difference of the majority choices (persona_vote minus
+  plain_vote); bootstrap over companies. Secondary: the same on mean p_deal >= 0.5.
 - Agreement with sharks, for each panel: accuracy, balanced accuracy, AUC, Brier,
   fixed-bin calibration; confusion table (deals predicted vs real).
 - Baselines, learned on train only, no test-set tuning: majority class; regularized
@@ -97,9 +103,10 @@ Recognition is scored separately from accuracy. An association between recall an
 accuracy is reported, not read as proof that memory caused it.
 
 ## Verification
-- **User, without the agent:** from the exported pitch-level CSV (pitch_id, persona
-  prediction, plain prediction, Got Deal), recompute both accuracies and their
-  difference in a spreadsheet; record the result and any discrepancy.
+- **User, without the agent:** from results/analysis/spreadsheet_check.csv (ten
+  decisions as 1 = deal, ten p_deal, Got Deal), count the deal votes per panel,
+  apply "at least 3 of 5", and recompute both accuracies and their difference in
+  a spreadsheet; record the result and any discrepancy.
 - **Fresh session audit:** a new session rebuilds the headline from the raw call
   records without the analysis helpers (src/08_audit.py); disagreements are kept.
 - **Workflow vs agent:** the analysis is run twice on the same frozen outputs, once

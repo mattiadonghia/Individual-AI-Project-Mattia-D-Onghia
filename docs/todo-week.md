@@ -20,7 +20,7 @@ Who: **Me** = the student; **Agent** = Claude Code. No live model call starts be
 | Mon 23 | Me | Disable extra usage in the Claude account; confirm to the agent | Confirmation in chat |
 | Mon 23–Tue 24 | Me | Check the AI's dataset claims by hand (results/manual_check_sheet.md, about 20 min) | data/derived/manual_checks.csv filled by me |
 | Mon 23 | Agent | Preflight with confirmation, then canary (1 call, invented card) | results/canary.json = pass |
-| Mon 23 | Agent | Pilot: 10 pitches, 100 calls; scribe summary | results/scribe/pilot-v2/ exists |
+| Mon 23 | Agent | Pilot: 10 pitches, 100 calls; scribe summary | results/scribe/pilot-v3/ exists |
 | Tue 24 | Me | Read the pilot summary; mark each of 10 pitches approved / fix_needed | pilot_review.csv filled by me |
 | Tue 24 | Agent | Fix prompts if needed (new pilot), then freeze and commit | frozen_protocol.json |
 | Tue 24–Fri 27 | Agent | Evaluation: 200 pitches, 2000 calls, blocks of 200; daily progress report | status shows complete, or early stop >= 150 decided |

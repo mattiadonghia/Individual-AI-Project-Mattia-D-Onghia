@@ -1,5 +1,5 @@
 {
-  "protocol_version": "shark-tank-replay-v2",
+  "protocol_version": "shark-tank-replay-v2.1",
   "model": "claude-sonnet-5-5",
   "effort": "medium",
   "seed": 20261112,
@@ -24,6 +24,7 @@
     "skeptic",
     "impact"
   ],
-  "primary_comparison": "persona_mean minus plain_mean, paired accuracy at p_deal >= 0.5",
-  "notes": "secondary_size: memory-probe subset. human_size: kept only so src/03_prepare.py reproduces the same partitions; the human benchmark is dropped in plan v2."
+  "primary_comparison": "persona_vote minus plain_vote: paired accuracy of the majority of five forced deal/no_deal decisions",
+  "notes": "secondary_size: memory-probe subset. human_size: kept only so src/03_prepare.py reproduces the same partitions; the human benchmark is dropped in plan v2.",
+  "decision_rule": "panel choice = deal if at least 3 of 5 decisions are deal; p_deal kept for AUC, Brier and calibration"
 }

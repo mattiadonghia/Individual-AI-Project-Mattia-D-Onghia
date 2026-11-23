@@ -19,7 +19,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 PERSONAS = ("visionary", "value", "consumer", "skeptic", "impact")
-COLUMNS = ["pitch_id", "panel", "profile", "repeat", "stage", "attempt", "status", "p_deal",
+COLUMNS = ["pitch_id", "panel", "profile", "repeat", "stage", "attempt", "status", "p_deal", "decision",
            "reason", "evidence", "missing", "recalled_company", "recalled_outcome",
            "error", "model_requested", "models_used", "started_at", "finished_at", "call_id"]
 
@@ -42,7 +42,7 @@ def row(record):
     panel = "persona" if role in PERSONAS else ("plain" if stage == "initial" else stage)
     return {"pitch_id": record["pitch_id"], "panel": panel, "profile": role,
             "repeat": record.get("repeat", 0), "stage": stage, "attempt": record.get("attempt"),
-            "status": record["status"], "p_deal": response.get("p_deal"),
+            "status": record["status"], "p_deal": response.get("p_deal"), "decision": response.get("decision"),
             "reason": response.get("reason", ""),
             "evidence": ";".join(response.get("evidence", [])),
             "missing": ";".join(response.get("missing", [])),
@@ -76,12 +76,12 @@ def summary(records, frame, run_id):
             if part.empty:
                 continue
             title = "Persona panel" if panel == "persona" else "Plain panel (no persona)"
-            lines += [f"### {title}", "", "| who | p_deal | evidence | reason |", "|---|---:|---|---|"]
+            lines += [f"### {title}", "", "| who | p_deal | decision | evidence | reason |", "|---|---:|---|---|---|"]
             for _, r in part.iterrows():
                 who = r["profile"] if panel == "persona" else f"plain #{int(r['repeat']) + 1}"
                 reason = str(r["reason"]).replace("|", "/").replace("\n", " ")
-                lines.append(f"| {who} | {r['p_deal']} | {r['evidence']} | {reason} |")
-            lines.append("")
+                lines.append(f"| {who} | {r['p_deal']} | {r['decision']} | {r['evidence']} | {reason} |")
+            lines += ["", f"Deal votes: {int(part['decision'].eq('deal').sum())} of {len(part)}", ""]
         other = ok.loc[~ok.panel.isin(["persona", "plain"])]
         for _, r in other.iterrows():
             lines += [f"- {r['stage']}: company={r['recalled_company']}, outcome={r['recalled_outcome']}; "

@@ -1,8 +1,9 @@
 """Offline analytics primitives; this module never writes artifacts.
 
-Plan v2. Decision rule is p >= .5. Primary panel forecast is the mean p_deal of
-five calls: persona_mean (five personas) versus plain_mean (five generic calls).
-Majority uses the fraction of five positive votes and is a secondary check.
+Plan v2.1. Each call returns p_deal and a forced decision (deal / no_deal).
+Primary panel choice: persona_vote versus plain_vote, the fraction of the five
+decisions that are "deal" (deal if >= .5, i.e. at least 3 of 5; no ties).
+persona_mean / plain_mean (mean p_deal) feed AUC, Brier and calibration.
 Bootstrap intervals are percentile intervals resampling company groups.
 Regularization is fixed in advance, with no evaluation-based model selection.
 """
@@ -20,12 +21,14 @@ PERSONAS = ("visionary", "value", "consumer", "skeptic", "impact")
 PLAIN_REPEATS = 5
 STAGES = {"initial", "recall_blind", "recall_named"}
 PLAIN = tuple(f"plain_{k}" for k in range(1, PLAIN_REPEATS + 1))
-PREDICTORS = tuple(f"persona_{r}" for r in PERSONAS) + PLAIN + (
-    "persona_mean", "plain_mean", "persona_majority", "plain_majority")
+PERSONA_COLUMNS = tuple(f"persona_{r}" for r in PERSONAS)
+DECISION_COLUMNS = tuple(f"{c}_dec" for c in (*PERSONA_COLUMNS, *PLAIN))
+PREDICTORS = (("persona_vote", "plain_vote", "persona_mean", "plain_mean")
+              + PERSONA_COLUMNS + PLAIN + DECISION_COLUMNS)
 BASELINES = ("baseline_logistic", "baseline_season", "baseline_majority")
-PRIMARY = ("persona_mean", "plain_mean")
-COMPARISONS = (PRIMARY, ("persona_majority", "plain_majority"),
-               ("persona_mean", "baseline_majority"), ("plain_mean", "baseline_majority"),
+PRIMARY = ("persona_vote", "plain_vote")
+COMPARISONS = (PRIMARY, ("persona_mean", "plain_mean"),
+               ("persona_vote", "baseline_majority"), ("plain_vote", "baseline_majority"),
                ("persona_mean", "baseline_logistic"), ("plain_mean", "baseline_logistic"))
 
 
@@ -186,6 +189,8 @@ class CallBook:
                 if response.get("pitch_id") != pitch:
                     raise ValueError("response pitch_id mismatch")
                 numeric_vector([response.get("p_deal")], probability=True)
+                if response.get("decision") not in ("deal", "no_deal"):
+                    raise ValueError("decision must be 'deal' or 'no_deal'")
                 for field in ("evidence", "missing"):
                     if not isinstance(response.get(field), list) or not all(
                             isinstance(item, str) for item in response[field]):
@@ -213,6 +218,11 @@ class CallBook:
     def probability(self, pitch, stage, role=None, repeat=None):
         record = self.record(pitch, stage, role, repeat)
         return float(record["response"]["p_deal"]) if record else None
+
+    def decision(self, pitch, stage, role=None, repeat=None):
+        """1.0 for deal, 0.0 for no_deal, None when the call has no accepted answer."""
+        record = self.record(pitch, stage, role, repeat)
+        return float(record["response"]["decision"] == "deal") if record else None
 
     def failure_count(self, pitches, stage=None, role=None, repeat=None):
         ids = set(pitches)
@@ -253,29 +263,45 @@ def boolean_column(frame, name):
     return result.astype(bool)
 
 
-def panel(values):
-    """Mean, vote fraction and spread of five probabilities; None unless all five exist."""
-    if any(v is None for v in values):
+def panel(probabilities, decisions):
+    """Mean p_deal, spread, and fraction of 'deal' decisions; None unless all five answered."""
+    if any(v is None for v in probabilities) or any(v is None for v in decisions):
         return None, None, None
-    return float(np.mean(values)), sum(v >= .5 for v in values) / len(values), float(np.std(values))
+    return (float(np.mean(probabilities)), float(np.std(probabilities)),
+            float(sum(decisions) / len(decisions)))
 
 
 def model_predictions(private, book):
     rows = []
     for pitch in private.loc[private["split"] == "evaluation", "pitch_id"]:
         row = {"pitch_id": pitch}
-        personas = [book.probability(pitch, "initial", role, 0) for role in PERSONAS]
-        plain = [book.probability(pitch, "initial", "generic", k) for k in range(PLAIN_REPEATS)]
-        row.update({f"persona_{r}": p for r, p in zip(PERSONAS, personas)})
-        row.update({name: p for name, p in zip(PLAIN, plain)})
-        row["persona_mean"], row["persona_majority"], row["persona_sd"] = panel(personas)
-        row["plain_mean"], row["plain_majority"], row["plain_sd"] = panel(plain)
-        row["both_complete"] = row["persona_mean"] is not None and row["plain_mean"] is not None
+        slots = [("persona_" + r, r, 0) for r in PERSONAS] + [
+            (name, "generic", k) for k, name in enumerate(PLAIN)]
+        for column, role, repeat in slots:
+            row[column] = book.probability(pitch, "initial", role, repeat)
+            row[f"{column}_dec"] = book.decision(pitch, "initial", role, repeat)
+        for name, columns in (("persona", PERSONA_COLUMNS), ("plain", PLAIN)):
+            row[f"{name}_mean"], row[f"{name}_sd"], row[f"{name}_vote"] = panel(
+                [row[c] for c in columns], [row[f"{c}_dec"] for c in columns])
+        row["both_complete"] = row["persona_vote"] is not None and row["plain_vote"] is not None
         row["panels_disagree"] = bool(row["both_complete"] and
-                                      (row["persona_mean"] >= .5) != (row["plain_mean"] >= .5))
+                                      (row["persona_vote"] >= .5) != (row["plain_vote"] >= .5))
         rows.append(row)
     return pd.DataFrame(rows, columns=["pitch_id", *PREDICTORS, "persona_sd", "plain_sd",
                                        "both_complete", "panels_disagree"])
+
+
+def decision_consistency(book):
+    """Accepted answers whose decision contradicts the side of p_deal (p > .5 but no_deal, or p < .5 but deal)."""
+    total = contradictions = at_half = 0
+    for (pitch, stage, role, repeat), record in book.successes.items():
+        if stage != "initial":
+            continue
+        p, choice = record["response"]["p_deal"], record["response"]["decision"]
+        total += 1
+        at_half += p == .5
+        contradictions += (p > .5 and choice == "no_deal") or (p < .5 and choice == "deal")
+    return dict(answers=total, decision_contradicts_probability=contradictions, p_exactly_half=at_half)
 
 
 def fit_baselines(private, alpha=.1):

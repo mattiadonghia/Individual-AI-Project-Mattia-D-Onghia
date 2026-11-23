@@ -6,8 +6,9 @@ Usage (from the project root):
 Options: --root PATH, --seed INTEGER, --bootstrap INTEGER (defaults from
 config/protocol.json: seed and bootstrap_repetitions).
 
-Primary: paired accuracy of persona_mean minus plain_mean (mean of five p_deal,
-deal if >= 0.5), company-cluster bootstrap. Also: agreement of each panel with
+Primary: paired accuracy of persona_vote minus plain_vote (majority of five
+forced deal/no_deal decisions), company-cluster bootstrap. Mean p_deal per
+panel (persona_mean, plain_mean) is secondary: AUC, Brier, calibration. Also: agreement of each panel with
 the recorded Got Deal, baselines trained on train rows only, descriptive
 subgroups, and memory probes from run RUN-memory when present.
 Labels are joined only after data/derived/runs/RUN/predictions_lock.json exists,
@@ -27,7 +28,8 @@ import numpy as np
 import pandas as pd
 
 from my_analysis.evaluation import (
-    BASELINES, COMPARISONS, PERSONAS, PLAIN, PLAIN_REPEATS, PREDICTORS, PRIMARY, CallBook,
+    BASELINES, COMPARISONS, DECISION_COLUMNS, PERSONA_COLUMNS, PERSONAS, PLAIN, PLAIN_REPEATS,
+    PREDICTORS, PRIMARY, CallBook, decision_consistency,
     calibration_table, fit_baselines, load_private, model_predictions, normalized_company,
     paired_accuracy, predictions_lock, probability_metrics, read_jsonl, selected_run,
 )
@@ -44,11 +46,11 @@ CALIBRATION_COLUMNS = ["predictor", "bin", "lower", "upper", "upper_inclusive", 
 IDENTITY_COLUMNS = ["pitch_id", "company_group", "got_deal", "season"]
 PREDICTION_COLUMNS = [*IDENTITY_COLUMNS, *PREDICTORS, *BASELINES, "persona_sd", "plain_sd",
                       "both_complete", "panels_disagree"]
-SPREADSHEET_COLUMNS = ["pitch_id", "got_deal", *(f"persona_{r}" for r in PERSONAS), *PLAIN]
-SUBGROUP_COLUMNS = ["subgroup", "value", "n", "persona_mean_accuracy", "plain_mean_accuracy",
+SPREADSHEET_COLUMNS = ["pitch_id", "got_deal", *DECISION_COLUMNS, *PERSONA_COLUMNS, *PLAIN]
+SUBGROUP_COLUMNS = ["subgroup", "value", "n", "persona_vote_accuracy", "plain_vote_accuracy",
                     "baseline_majority_accuracy"]
 MEMORY_COLUMNS = ["pitch_id", "named_probe_run", "blind_company_given", "blind_company_matches", "blind_outcome",
-                  "named_outcome", "named_outcome_correct", "persona_mean_correct", "plain_mean_correct"]
+                  "named_outcome", "named_outcome_correct", "persona_vote_correct", "plain_vote_correct"]
 TABLES = {"metrics": METRIC_COLUMNS, "paired_comparisons": PAIR_COLUMNS,
           "calibration": CALIBRATION_COLUMNS, "predictions": PREDICTION_COLUMNS,
           "spreadsheet_check": SPREADSHEET_COLUMNS, "subgroups": SUBGROUP_COLUMNS,
@@ -95,9 +97,10 @@ def slots(predictor):
     """(stage, role, repeat) call slots behind a predictor, for failure counts."""
     if predictor.startswith("baseline_"):
         return []
-    if predictor in ("persona_mean", "persona_majority"):
+    predictor = predictor.removesuffix("_dec")
+    if predictor in ("persona_mean", "persona_vote"):
         return [("initial", r, 0) for r in PERSONAS]
-    if predictor in ("plain_mean", "plain_majority"):
+    if predictor in ("plain_mean", "plain_vote"):
         return [("initial", "generic", k) for k in range(PLAIN_REPEATS)]
     if predictor.startswith("plain_"):
         return [("initial", "generic", int(predictor.removeprefix("plain_")) - 1)]
@@ -128,8 +131,8 @@ def subgroups(frame, private):
     for name, values in groups.items():
         for value, part in data.groupby(values, sort=True):
             rows.append(dict(subgroup=name, value=value, n=len(part),
-                             persona_mean_accuracy=accuracy(part, "persona_mean"),
-                             plain_mean_accuracy=accuracy(part, "plain_mean"),
+                             persona_vote_accuracy=accuracy(part, "persona_vote"),
+                             plain_vote_accuracy=accuracy(part, "plain_vote"),
                              baseline_majority_accuracy=accuracy(part, "baseline_majority")))
     return pd.DataFrame(rows, columns=SUBGROUP_COLUMNS)
 
@@ -170,10 +173,10 @@ def memory_table(root, run_id, frame, private):
             blind_outcome=blind["response"]["known_outcome"] if blind else None,
             named_outcome=named_outcome,
             named_outcome_correct=None if named_outcome is None else bool(named_outcome == truth.loc[pitch, "got_deal"]),
-            persona_mean_correct=None if pd.isna(decided.loc[pitch, "persona_mean"]) else
-            bool((decided.loc[pitch, "persona_mean"] >= .5) == decided.loc[pitch, "got_deal"]),
-            plain_mean_correct=None if pd.isna(decided.loc[pitch, "plain_mean"]) else
-            bool((decided.loc[pitch, "plain_mean"] >= .5) == decided.loc[pitch, "got_deal"])))
+            persona_vote_correct=None if pd.isna(decided.loc[pitch, "persona_vote"]) else
+            bool((decided.loc[pitch, "persona_vote"] >= .5) == decided.loc[pitch, "got_deal"]),
+            plain_vote_correct=None if pd.isna(decided.loc[pitch, "plain_vote"]) else
+            bool((decided.loc[pitch, "plain_vote"] >= .5) == decided.loc[pitch, "got_deal"])))
     return pd.DataFrame(rows, columns=MEMORY_COLUMNS), "analyzed"
 
 
@@ -273,6 +276,7 @@ def analyze(root, run_id=None, *, seed=None, n_boot=None):
                       n_both_panels_complete=len(both), calls=book.stats,
                       mean_within_pitch_sd={"persona": float(both.persona_sd.mean()) if len(both) else None,
                                             "plain": float(both.plain_sd.mean()) if len(both) else None},
+                      decision_consistency=decision_consistency(book),
                       memory_probes=memory_status, baseline_models=baseline_metadata,
                       sources={"private_sha256": hashlib.sha256(private_path.read_bytes()).hexdigest(),
                                "calls_sha256": hashlib.sha256(calls_path.read_bytes()).hexdigest()},
@@ -280,7 +284,8 @@ def analyze(root, run_id=None, *, seed=None, n_boot=None):
                              "Missing predictions are not imputed or treated as 'no deal'.",
                              "Calls on one pitch are not independent observations.",
                              "Baselines use training rows only; the season baseline is a separate diagnostic.",
-                             "spreadsheet_check.csv holds raw p_deal and Got Deal only, for the user's recomputation.",
+                             "spreadsheet_check.csv holds raw decisions (1 = deal), p_deal and Got Deal only, for the user's recomputation.",
+                             "Vote fractions are panel choices, not calibrated probabilities: read AUC/Brier on persona_mean and plain_mean.",
                              "blind_company_matches is an approximate name match; check the raw names in the memory run's scribe log."])
         write_status(directory, status)
         return status

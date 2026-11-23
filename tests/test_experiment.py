@@ -25,8 +25,13 @@ class ExperimentTests(unittest.TestCase):
             experiment.validate_card(dict(self.card, got_deal=1))
 
     def test_response_id_and_probability_must_be_valid(self):
-        valid = {"pitch_id": "p-test", "p_deal": .5, "reason": "Limited information", "evidence": ["ask_amount"], "missing": ["sales"]}
+        valid = {"pitch_id": "p-test", "p_deal": .5, "decision": "no_deal", "reason": "Limited information", "evidence": ["ask_amount"], "missing": ["sales"]}
         experiment.validate_response(valid, "p-test")
+        for value in ["maybe", None, 1, "Deal"]:
+            with self.assertRaises(ValueError):
+                experiment.validate_response(dict(valid, decision=value), "p-test")
+        with self.assertRaises(ValueError):
+            experiment.validate_response({k: v for k, v in valid.items() if k != "decision"}, "p-test")
         for value in [True, -1, 2, float("nan"), "0.5"]:
             with self.assertRaises(ValueError):
                 experiment.validate_response(dict(valid, p_deal=value), "p-test")

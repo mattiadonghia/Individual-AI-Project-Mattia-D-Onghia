@@ -7,7 +7,7 @@ The v1 runbook is archived in `docs/archive-v1/runbook.md`.
 ## 0. Offline checks (no model call)
 ```sh
 uv run python -m unittest discover -s tests
-uv run python src/05_run_experiment.py pilot --run-id pilot-v2 --dry-run
+uv run python src/05_run_experiment.py pilot --run-id pilot-v3 --dry-run
 uv run python src/05_run_experiment.py evaluation --run-id eval-v2 --dry-run
 ```
 The dry runs write `results/dry_run_*.json` with the planned call counts.
@@ -27,17 +27,17 @@ uv run python src/05_run_experiment.py preflight
 
 ## 2. Pilot
 ```sh
-uv run python src/05_run_experiment.py pilot --run-id pilot-v2 --max-calls 100
-uv run python src/06_scribe.py --run-id pilot-v2
+uv run python src/05_run_experiment.py pilot --run-id pilot-v3 --max-calls 100
+uv run python src/06_scribe.py --run-id pilot-v3
 ```
-- [ ] Read `results/scribe/pilot-v2/scribe_summary.md`: do reasons use only the
+- [ ] Read `results/scribe/pilot-v3/scribe_summary.md`: do reasons use only the
   card, avoid invented facts, and avoid naming a company?
 - [ ] In `data/derived/pilot_review.csv` write `approved` or `fix_needed` per pitch
   (notes for any problem). If prompts change, rerun the pilot with a new run id.
 
 ## 3. Freeze and evaluation
 ```sh
-uv run python src/05_run_experiment.py freeze --pilot-run pilot-v2
+uv run python src/05_run_experiment.py freeze --pilot-run pilot-v3
 uv run python src/05_run_experiment.py evaluation --run-id eval-v2 --max-calls 200
 uv run python src/05_run_experiment.py status --run-id eval-v2
 ```
@@ -63,8 +63,9 @@ uv run python src/07_analyze.py --run-id eval-v2
 uv run python src/08_audit.py --run-id eval-v2
 ```
 - [ ] Open `results/analysis/spreadsheet_check.csv` in a spreadsheet. For each
-  pitch: mean of the five persona columns, mean of the five plain columns; deal
-  if >= 0.5; correct if it equals got_deal. Skip rows with a blank. Compare both
+  pitch: sum the five persona `_dec` columns and the five plain `_dec` columns
+  (1 = deal); the panel says deal if the sum is at least 3; correct if it equals
+  got_deal. Skip rows with a blank. Compare both
   accuracies and their difference with the primary row of
   `results/analysis/paired_comparisons.csv`. Record the result and any discrepancy.
 - [ ] Run the analysis twice on the same frozen outputs (step by step with

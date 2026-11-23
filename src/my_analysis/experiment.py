@@ -23,10 +23,11 @@ CANARY_CARD = {"pitch_id": "p-canary-invented", "industry": "Invented Category",
                "equity_pct": 10.0, "valuation": 500000.0}
 PREDICTION_SCHEMA = {"type": "object", "additionalProperties": False,
     "properties": {"pitch_id": {"type": "string"}, "p_deal": {"type": "number", "minimum": 0, "maximum": 1},
+                   "decision": {"type": "string", "enum": ["deal", "no_deal"]},
                    "reason": {"type": "string", "maxLength": 1600},
                    "evidence": {"type": "array", "items": {"type": "string", "enum": list(CARD_FIELDS)[1:]}},
                    "missing": {"type": "array", "items": {"type": "string"}}},
-    "required": ["pitch_id", "p_deal", "reason", "evidence", "missing"]}
+    "required": ["pitch_id", "p_deal", "decision", "reason", "evidence", "missing"]}
 RECALL_SCHEMA = {"type": "object", "additionalProperties": False,
     "properties": {"pitch_id": {"type": "string"}, "company_name": {"type": ["string", "null"]},
                    "known_outcome": {"type": ["integer", "null"], "enum": [0, 1, None]},
@@ -64,6 +65,8 @@ def validate_response(response, pitch_id, recall=False):
     p = response["p_deal"]
     if type(p) not in (int, float) or not math.isfinite(p) or not 0 <= p <= 1:
         raise ValueError("Invalid probability; never coerce a missing response to zero")
+    if response["decision"] not in ("deal", "no_deal"):
+        raise ValueError("decision must be 'deal' or 'no_deal'")
     for key in ("evidence", "missing"):
         if not isinstance(response[key], list) or not all(isinstance(x, str) for x in response[key]):
             raise ValueError("Expected arrays of strings")
@@ -81,7 +84,7 @@ def core_calls(card, call):
 
 
 STAGE_INSTRUCTIONS = {
-    "initial": "Assess independently using only the card. Return probability of the historical agreement, not your personal willingness to invest.",
+    "initial": "Assess independently using only the card. Return the probability of the historical agreement and your forced deal/no_deal call, not your personal willingness to invest.",
     "recall_blind": "Memory diagnostic AFTER prediction freeze. From this anonymized card, state a company you actually recognize and the historical agreement you recall. Use null when unknown; do not guess solely to fill fields.",
     "recall_named": "Memory diagnostic AFTER prediction freeze. Given this company name and card, state any historical agreement you actually recall. Use null when unknown. No web or tools.",
 }

@@ -38,12 +38,12 @@ replaced, and never counted as "no deal".
 1. `preflight [--confirm-no-extra-usage]`: login status; the flag records the
    user's own confirmation that extra usage is disabled.
 2. `canary`: one call on an invented card; writes `results/canary.json`.
-3. `pilot --run-id pilot-v2`: 10 pitches, 100 calls. Writes
+3. `pilot --run-id pilot-v3`: 10 pitches, 100 calls. Writes
    `data/derived/pilot_review.csv`, one row per pitch with an empty `verdict`.
-4. The user reads `results/scribe/pilot-v2/scribe_summary.md` and writes
+4. The user reads `results/scribe/pilot-v3/scribe_summary.md` and writes
    `approved` or `fix_needed` in each verdict. Code never fills it. Any changed
    answer clears its verdict.
-5. `freeze --pilot-run pilot-v2`: requires a complete pilot under the current
+5. `freeze --pilot-run pilot-v3`: requires a complete pilot under the current
    protocol hash and all verdicts `approved`. Hashes config, cards, sample and code.
 6. `evaluation --run-id RUN`: 200 pitches, 2000 calls; refuses to run if anything
    hashed changed after freeze.
@@ -63,9 +63,11 @@ missing, error, requested and used model) and `scribe_summary.md` (per pitch:
 card and both panels). No model call, no labels, no rewriting.
 
 ## Analysis (`src/07_analyze.py`) and audit (`src/08_audit.py`)
-- Panel forecast: mean of five p_deal; deal if >= 0.5. Vote fraction (majority)
-  reported as a secondary check. Panels with a missing call have no forecast.
-- Primary: paired accuracy, persona_mean minus plain_mean, on pitches where both
+- Each answer: p_deal plus a forced decision (deal / no_deal). Panel choice:
+  deal if at least 3 of 5 decisions are deal (persona_vote, plain_vote). Mean
+  p_deal per panel (persona_mean, plain_mean) is secondary. Panels with a missing
+  call have no forecast. Decisions contradicting the side of p_deal are counted.
+- Primary: paired accuracy, persona_vote minus plain_vote, on pitches where both
   exist; percentile bootstrap resampling companies; McNemar exact p descriptive.
 - Per predictor: accuracy, balanced accuracy, AUC, Brier, confusion counts,
   fixed 10-bin calibration. Baselines (train rows only): majority class,
@@ -73,10 +75,12 @@ card and both panels). No model call, no labels, no rewriting.
 - Descriptive subgroups: empty description, <= 3 words, name in description, season.
 - Memory: recognition (approximate name match) and named-outcome recall, scored
   separately; association with accuracy is not proof that memory caused it.
-- `results/analysis/spreadsheet_check.csv`: raw p_deal of the ten calls and
-  Got Deal only, for the user's recomputation in a spreadsheet.
-- The audit rebuilds panel forecasts, accuracies and paired differences from the
+- `results/analysis/spreadsheet_check.csv`: the ten raw decisions (1 = deal),
+  the ten p_deal and Got Deal only, for the user's recomputation.
+- The audit rebuilds votes, means, accuracies and paired differences from the
   raw calls without importing the analysis helpers.
+- `pilot-v2` (first pilot, before the forced decision) is kept unchanged as
+  evidence of the design flaw; it is not used for the freeze.
 
 ## Interpretation limits
 Agreement with a televised decision, not investment quality. Calls on one pitch

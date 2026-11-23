@@ -5,7 +5,8 @@ Writes results/audit.json. Imports no project helper on purpose: it reads
 private.csv and calls.jsonl itself, rebuilds every per-pitch panel forecast
 (five personas, five plain calls, their mean and vote fraction), and checks the
 predictions, accuracy denominators and paired differences written by
-src/07_analyze.py. It does not certify AUC, Brier, calibration, baselines or
+src/07_analyze.py. Primary: majority of five forced decisions (persona_vote vs
+plain_vote); also mean p_deal per panel. It does not certify AUC, Brier, calibration, baselines or
 bootstrap intervals. It is an AI-side check, not the user's recomputation.
 """
 from __future__ import annotations
@@ -98,23 +99,29 @@ def audit(root, run_id=None):
             if row["role"] not in (*ROLES, "generic"):
                 raise ValueError("unknown role")
             p = row.get("response", {}).get("p_deal")
+            choice = row.get("response", {}).get("decision")
             if (not isinstance(p, Real) or isinstance(p, bool) or not math.isfinite(p)
-                    or not 0 <= p <= 1 or row["response"].get("pitch_id") != row["pitch_id"]):
+                    or not 0 <= p <= 1 or row["response"].get("pitch_id") != row["pitch_id"]
+                    or choice not in ("deal", "no_deal")):
                 raise ValueError("invalid successful prediction")
-            if key in successes and successes[key] != p:
+            value = (p, 1.0 if choice == "deal" else 0.0)
+            if key in successes and successes[key] != value:
                 raise ValueError("conflicting successful retries")
-            successes[key] = p
+            successes[key] = value
 
         rebuilt = {}
         for pitch in evaluation.index:
             persona = [successes.get((pitch, r, 0)) for r in ROLES]
             plain = [successes.get((pitch, "generic", k)) for k in range(PLAIN_REPEATS)]
-            values = {f"persona_{r}": v for r, v in zip(ROLES, persona)}
-            values.update({f"plain_{k + 1}": v for k, v in enumerate(plain)})
+            names = [f"persona_{r}" for r in ROLES] + [f"plain_{k + 1}" for k in range(PLAIN_REPEATS)]
+            values = {}
+            for name, answer in zip(names, persona + plain):
+                values[name] = None if answer is None else answer[0]
+                values[f"{name}_dec"] = None if answer is None else answer[1]
             for name, five in (("persona", persona), ("plain", plain)):
                 done = None not in five
-                values[f"{name}_mean"] = sum(five) / 5 if done else None
-                values[f"{name}_majority"] = sum(v >= .5 for v in five) / 5 if done else None
+                values[f"{name}_mean"] = sum(a[0] for a in five) / 5 if done else None
+                values[f"{name}_vote"] = sum(a[1] for a in five) / 5 if done else None
             rebuilt[pitch] = values
         predictors = list(next(iter(rebuilt.values())).keys()) if rebuilt else []
 
@@ -149,7 +156,7 @@ def audit(root, run_id=None):
                 check(f"metric:{predictor}:{key}", selected.iloc[0][key], expected)
 
         pairs = pd.read_csv(directory / "paired_comparisons.csv")
-        comparisons = [("persona_mean", "plain_mean"), ("persona_majority", "plain_majority")]
+        comparisons = [("persona_vote", "plain_vote"), ("persona_mean", "plain_mean")]
         for a, b in comparisons:
             selected = pairs.loc[(pairs.candidate == a) & (pairs.reference == b)]
             if len(selected) != 1:
@@ -162,9 +169,9 @@ def audit(root, run_id=None):
                                       accuracy_difference=(wins - losses) / len(ids) if ids else None,
                                       candidate_only_correct=wins, reference_only_correct=losses).items():
                 check(f"pair:{a}:{b}:{key}", selected.iloc[0][key], expected)
-        primary = pairs.loc[(pairs.candidate == "persona_mean") & (pairs.reference == "plain_mean")]
-        if len(primary) != 1 or not bool(primary.iloc[0]["primary"]):
-            report["discrepancies"].append("primary comparison is not persona_mean vs plain_mean")
+        primary = pairs.loc[(pairs.candidate == "persona_vote") & (pairs.reference == "plain_vote")]
+        if len(primary) != 1 or not bool(primary.iloc[0]["primary"]) or int(pairs["primary"].sum()) != 1:
+            report["discrepancies"].append("primary comparison is not persona_vote vs plain_vote")
         report.update(status="fail" if report["discrepancies"] else "pass", reason="reconstructed",
                       n_evaluation=len(evaluation), n_predictors_checked=len(predictors),
                       n_paired_checks=len(comparisons))

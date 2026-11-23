@@ -29,8 +29,8 @@ def implementation():
 def call(pitch="e1", stage="initial", role="generic", p=.8, repeat=0, **extra):
     result = dict(call_id=f"{pitch}-{stage}-{role}-{repeat}", pitch_id=pitch,
                   stage=stage, role=role, repeat=repeat, status="ok",
-                  response=dict(pitch_id=pitch, p_deal=p, reason="Synthetic reason",
-                                evidence=["Synthetic evidence"], missing=[]),
+                  response=dict(pitch_id=pitch, p_deal=p, decision="deal" if p >= .5 else "no_deal",
+                                reason="Synthetic reason", evidence=["Synthetic evidence"], missing=[]),
                   model="synthetic", protocol_hash="protocol", prompt_hash="prompt")
     result.update(extra)
     return result
@@ -126,16 +126,32 @@ class CoreTests(unittest.TestCase):
         records = [call(role=r, p=p) for r, p in zip(self.ev.PERSONAS, [.9, .8, .6, .1, .2])]
         table = self.ev.model_predictions(private_fixture(), self.ev.CallBook(records + records))
         e1 = table.set_index("pitch_id").loc["e1"]
-        self.assertEqual(e1["persona_majority"], .6)
+        self.assertEqual(e1["persona_vote"], .6)
         self.assertAlmostEqual(e1["persona_mean"], .52)
+        self.assertEqual(e1["persona_skeptic_dec"], 0)
         incomplete = self.ev.model_predictions(private_fixture(), self.ev.CallBook(records[:-1]))
-        self.assertTrue(pd.isna(incomplete.set_index("pitch_id").loc["e1", "persona_majority"]))
+        self.assertTrue(pd.isna(incomplete.set_index("pitch_id").loc["e1", "persona_vote"]))
+
+    def test_vote_uses_decisions_not_probabilities(self):
+        # Five cautious answers at .4 that all choose "deal": the vote follows the decision.
+        records = [call(role=r, p=.4) for r in self.ev.PERSONAS]
+        for r in records:
+            r["response"]["decision"] = "deal"
+        table = self.ev.model_predictions(private_fixture(), self.ev.CallBook(records)).set_index("pitch_id")
+        self.assertEqual(table.loc["e1", "persona_vote"], 1)
+        self.assertAlmostEqual(table.loc["e1", "persona_mean"], .4)
+        consistency = self.ev.decision_consistency(self.ev.CallBook(records))
+        self.assertEqual(consistency["decision_contradicts_probability"], 5)
+        bad = call()
+        bad["response"]["decision"] = "maybe"
+        with self.assertRaises(ValueError):
+            self.ev.CallBook([bad])
 
     def test_plain_panel_uses_five_distinct_repeats(self):
         plain = [call(role="generic", p=p, repeat=k) for k, p in enumerate([.6, .6, .4, .6, .3])]
         table = self.ev.model_predictions(private_fixture(), self.ev.CallBook(plain)).set_index("pitch_id")
         self.assertAlmostEqual(table.loc["e1", "plain_mean"], .5)
-        self.assertEqual(table.loc["e1", "plain_majority"], .6)
+        self.assertEqual(table.loc["e1", "plain_vote"], .6)
         self.assertEqual(table.loc["e1", "plain_3"], .4)
         self.assertTrue(pd.isna(table.loc["e1", "persona_mean"]))
         self.assertFalse(table.loc["e1", "both_complete"])
@@ -237,7 +253,7 @@ class PipelineTests(unittest.TestCase):
         self.analysis.analyze(self.root, "synthetic")
         directory = self.root / "results/analysis"
         pairs = pd.read_csv(directory / "paired_comparisons.csv")
-        row = pairs.query("candidate == 'persona_mean' and reference == 'plain_mean'").iloc[0]
+        row = pairs.query("candidate == 'persona_vote' and reference == 'plain_vote'").iloc[0]
         self.assertTrue(row["primary"])
         self.assertEqual(int(pairs["primary"].sum()), 1)
         self.assertEqual(row["n"], 2)
@@ -246,13 +262,16 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(row["accuracy_difference"], .5)
         self.assertEqual(row["candidate_only_correct"], 1)
         metrics = pd.read_csv(directory / "metrics.csv").set_index("predictor")
-        self.assertEqual(metrics.loc["persona_mean", "accuracy"], 1)
-        self.assertEqual(metrics.loc["plain_mean", "accuracy"], .5)
-        self.assertEqual(metrics.loc["plain_mean", "failed_attempts"], 1)
-        self.assertEqual(metrics.loc["plain_mean", "failed_pitches"], 1)
+        self.assertEqual(metrics.loc["persona_vote", "accuracy"], 1)
+        self.assertEqual(metrics.loc["plain_vote", "accuracy"], .5)
+        self.assertEqual(metrics.loc["plain_vote", "failed_attempts"], 1)
+        self.assertEqual(metrics.loc["plain_vote", "failed_pitches"], 1)
+        self.assertEqual(metrics.loc["plain_1_dec", "failed_pitches"], 1)
         sheet = pd.read_csv(directory / "spreadsheet_check.csv").set_index("pitch_id")
-        self.assertEqual(list(sheet.columns), ["got_deal", *(f"persona_{r}" for r in implementation().PERSONAS),
-                                               *implementation().PLAIN])
+        ev = implementation()
+        self.assertEqual(list(sheet.columns), ["got_deal", *ev.DECISION_COLUMNS, *ev.PERSONA_COLUMNS, *ev.PLAIN])
+        self.assertEqual(sheet.loc["e1", "persona_visionary_dec"], 1)
+        self.assertEqual(sheet.loc["e1", "plain_5_dec"], 0)
         self.assertEqual(sheet.loc["e1", "persona_visionary"], .8)
         self.assertEqual(sheet.loc["e1", "plain_5"], .4)
         self.assertTrue(pd.isna(sheet.loc["e3", "plain_1"]))

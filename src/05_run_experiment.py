@@ -14,8 +14,8 @@ from my_analysis.storage import ROOT, read_json
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=["preflight", "canary", "pilot", "freeze", "evaluation", "lock-predictions", "memory", "status"])
-    parser.add_argument("--run-id", default="pilot-v2")
-    parser.add_argument("--pilot-run", default="pilot-v2")
+    parser.add_argument("--run-id", default="pilot-v3")
+    parser.add_argument("--pilot-run", default="pilot-v3")
     parser.add_argument("--max-calls", type=int, default=10)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--n-pitches", type=int, help="lock-predictions only: lock the first N evaluation pitches in the fixed random order (>= 150); default all")

@@ -36,4 +36,4 @@ Gli investitori sono personaggi fittizi, non imitazioni di persone reali. La per
 
 ## Risposta
 
-Ogni risposta è un oggetto JSON con esattamente `pitch_id`, `p_deal`, `reason`, `evidence`, `missing`. `reason` è la motivazione dichiarata, non il ragionamento interno del modello, che non è osservabile.
+Ogni risposta è un oggetto JSON con esattamente `pitch_id`, `p_deal`, `decision`, `reason`, `evidence`, `missing`. `decision` è la scelta secca, `deal` o `no_deal`: la scelta del pannello è la maggioranza dei cinque (almeno 3 su 5). È stata aggiunta dopo il primo pilot, in cui tutte le probabilità stavano tra 0,30 e 0,50. `reason` è la motivazione dichiarata, non il ragionamento interno del modello, che non è osservabile.

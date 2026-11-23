@@ -1,6 +1,6 @@
 {
   "phase": "pilot",
-  "run_id": "pilot-v2",
+  "run_id": "pilot-v3",
   "n_pitches": 10,
   "live_calls": 0,
   "mode": "request_plan_only",
