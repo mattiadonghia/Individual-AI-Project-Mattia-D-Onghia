@@ -1,1 +1,7 @@
 candidate,reference,primary,n_total,n,n_missing,candidate_missing,reference_missing,both_missing,n_clusters,accuracy_difference,ci_low,ci_high,candidate_only_correct,reference_only_correct,mcnemar_exact_p,seed,n_boot
+persona_vote,plain_vote,True,200,200,0,0,0,0,199,-0.01,-0.045,0.024875621890547265,5,7,0.7744140625,20261112,5000
+persona_mean,plain_mean,False,200,200,0,0,0,0,199,-0.015,-0.04950495049504951,0.01507537688442211,4,7,0.548828125,20261112,5000
+persona_vote,baseline_majority,False,200,200,0,0,0,0,199,-0.215,-0.34328358208955223,-0.08,72,115,0.0020485721433264287,20261112,5000
+plain_vote,baseline_majority,False,200,200,0,0,0,0,199,-0.205,-0.33004145728643214,-0.07,69,110,0.0026910338342748716,20261112,5000
+persona_mean,baseline_logistic,False,200,200,0,0,0,0,199,-0.195,-0.32,-0.06532663316582915,66,105,0.0035379775075490734,20261112,5000
+plain_mean,baseline_logistic,False,200,200,0,0,0,0,199,-0.18,-0.3015075376884422,-0.05461449036226069,65,101,0.006423062145238262,20261112,5000

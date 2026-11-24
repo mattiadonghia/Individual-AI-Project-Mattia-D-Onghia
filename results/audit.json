@@ -1,7 +1,7 @@
 {
-  "status": "pending",
-  "reason": "no_run_selected",
-  "run_id": null,
+  "status": "pass",
+  "reason": "reconstructed",
+  "run_id": "eval-v2",
   "checked": [
     "per-pitch panel forecasts",
     "accuracy and denominators per predictor",
@@ -14,5 +14,8 @@
     "baselines",
     "bootstrap intervals"
   ],
-  "discrepancies": []
+  "discrepancies": [],
+  "n_evaluation": 200,
+  "n_predictors_checked": 24,
+  "n_paired_checks": 2
 }
