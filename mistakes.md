@@ -167,3 +167,9 @@
 - 200/200 calls OK at the first attempt, 14:12–14:29 UTC; median 4.0 s, max 13.5 s; model claude-sonnet-5-5, only StructuredOutput, no MCP, no canary leak.
 - Whole run: status "complete"; 2000/2000 calls OK at the first attempt across 10 blocks (23–24 Nov); 200 of 200 pitches with all 10 answers; no failed attempts, no retries, no duplicate call ids; protocol hash equal to the frozen one throughout; no Pro usage limit hit, so no early stop was needed.
 - Decisions in this block: 27 deal, 173 no_deal. Labels not read; predictions not locked yet (next step, with the user's OK).
+
+## 2026-11-24: predictions locked; scribe on eval-v2
+- `lock-predictions --run-id eval-v2` at 2026-11-24T15:08:43Z: 200 of 200 planned pitches, 2000 answered calls, 0 missing; protocol hash 700ae298…; core_sha256 aae20f5d06660f60943109207ba4b8ca605f604bfb422d252543e37ae4345613. Labels were not read before the lock.
+- The lock file sits in the git-ignored runs folder; it holds only opaque pitch ids and hashes (no personal data), so it was force-added to git to give a dated proof that predictions were fixed before the label join.
+- Scribe: `results/scribe/eval-v2/` (2000 attempts, 2000 ok, 200 pitches). Decisions: persona 84 deal / 916 no_deal; plain 116 deal / 884 no_deal.
+- Next: memory probes (blind probe needs no names; named probe waits for the professor's answer on company names), then analysis.
