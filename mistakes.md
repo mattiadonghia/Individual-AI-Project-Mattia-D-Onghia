@@ -142,3 +142,7 @@
 ## 2026-11-23: evaluation eval-v2, block 4
 - 200/200 calls OK at the first attempt, 16:39–16:51 UTC; 800 calls and 80 of 200 pitches complete; no duplicate call ids; protocol hash equal to the frozen one. All block records checked: model claude-sonnet-5-5, only StructuredOutput, no MCP, no canary leak; median 3.2 s, max 5.3 s. No usage limit hit.
 - Decisions in this block: 25 deal, 175 no_deal. Labels not read; predictions not locked.
+
+## 2026-11-24: evaluation eval-v2, block 5
+- 200/200 calls OK at the first attempt, 09:19–09:33 UTC; 1000 calls and 100 of 200 pitches complete; no duplicate call ids; protocol hash equal to the frozen one. All block records checked: model claude-sonnet-5-5, only StructuredOutput, no MCP, no canary leak; median 3.3 s, max 9.4 s. No usage limit hit.
+- Decisions in this block: 14 deal, 186 no_deal. Labels not read; predictions not locked.
