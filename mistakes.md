@@ -173,3 +173,9 @@
 - The lock file sits in the git-ignored runs folder; it holds only opaque pitch ids and hashes (no personal data), so it was force-added to git to give a dated proof that predictions were fixed before the label join.
 - Scribe: `results/scribe/eval-v2/` (2000 attempts, 2000 ok, 200 pitches). Decisions: persona 84 deal / 916 no_deal; plain 116 deal / 884 no_deal.
 - Next: memory probes (blind probe needs no names; named probe waits for the professor's answer on company names), then analysis.
+
+## 2026-11-24: blind memory probe (eval-v2-memory), named probe pending
+- Problem found before running: in the frozen code the memory phase sends the blind probe and then, for eligible pitches, the named probe (company name) for each pitch; there is no blind-only option, and editing src/ would change the frozen protocol hash. The professor has not yet answered whether company names may be sent.
+- Fix (user approved): `tools/memory_blind_only.py`, outside src/ (not hashed), calls the frozen `execute("memory")` with every named probe marked `skip_pending_professor`. All gates still apply (freeze hash checked: 700ae298…; subscription; predictions lock; isolation). Deviation from "each result has one numbered producer": the call records come from this launcher; result tables will still come from src/07_analyze.py. A later official `memory` run reuses these 50 calls (same call ids and prompts) and adds only the named probes.
+- Run: 50/50 calls OK (all 50 memory pitches are in the lock); no payload contained a company name; model claude-sonnet-5-5, only StructuredOutput, no MCP, no canary leak; median 5.0 s, max 11.6 s.
+- Result: the model named no company and recalled no outcome on any of the 50 blind cards. Scribe: `results/scribe/eval-v2-memory/`. Minor oddity: some recall reasons mention a "p_deal", which the recall schema does not ask for.
