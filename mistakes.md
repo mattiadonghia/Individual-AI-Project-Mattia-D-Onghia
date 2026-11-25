@@ -217,3 +217,8 @@
 - Q4: the GitHub repo is public. The professor also wants a zip of the repo in case GitHub is not reachable.
 - Q5: the agent asked for "syllabus reflection points" although the project brief (Individual-AI-Project-Brief 1.pdf, in the repo) already defines them: Reflection (30%) = what went wrong, why it went wrong, and what that implies for relying on the agent next time. Found by the user. Lesson: check the documents already in the folder before asking the user.
 - Consequence of a public repo: before any push, check every tracked file for personal data (entrepreneur names) and company names that contain a founder's name, e.g. results/analysis/predictions.csv (`company_group`), the memory-probe scribe files (company names sent in the named probe), and derived card files.
+
+## 2026-11-25: README draft and number check
+- README.md drafted by the agent (analysis goes in the README, per the professor). Every result number in it was read from results/ files; `tools/check_readme_numbers.py` (writes nothing) re-reads those files and checks 38 quoted numbers: all match.
+- Caught while drafting, before the check: (1) a sentence said every model AUC was below 0.5, but one single-call decision AUC (plain_4_dec) is 0.509; reworded to the panels and the per-call p_deal AUCs, which are all below 0.5. (2) "median of 3 words" had no results/ file behind it (it came from run 2's notes); replaced by "112 of 200 descriptions have 3 words or fewer" from results/analysis/subgroups.csv.
+- Still open in the README: manual_checks.csv (student), error analysis, reflection, data-policy pass before the public push.
