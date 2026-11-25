@@ -1,0 +1,8 @@
+step,rows,reason,producer
+call records in eval-v2/calls.jsonl,2000,all stored attempts,run2/01_analysis.py
+request records in eval-v2/requests.jsonl,2000,all attempts started (incl. failed),run2/01_analysis.py
+"valid answers, last attempt per slot",2000,"status ok, schema-valid p_deal and decision",run2/01_analysis.py
+valid answers on locked pitches,2000,restricted to predictions_lock.json pitch_ids,run2/01_analysis.py
+locked pitches,200,predictions_lock.json,run2/01_analysis.py
+pitches with both panels complete (common denominator),200,dropped 0 with any missing answer; never counted as no deal,run2/01_analysis.py
+train rows for baselines,1064,split == train; no evaluation or pilot rows,run2/01_analysis.py

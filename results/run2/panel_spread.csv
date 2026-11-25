@@ -1,0 +1,3 @@
+producer,panel,n_pitches,mean_within_pitch_sd_p,median_within_pitch_range_p,pitches_all_p_identical,pitches_unanimous_decision,pitches_with_0_deal_votes,pitches_with_1_deal_votes,pitches_with_2_deal_votes,pitches_with_3_deal_votes,pitches_with_4_deal_votes,pitches_with_5_deal_votes,share_of_calls_decision_contradicts_p_side,share_of_calls_p_exactly_0.5,panel_vote_differs_from_meanp_choice,corr_mean_p_persona_plain
+run2/01_analysis.py,persona,200,0.021223915158122882,0.04999999999999999,35,163,160,20,7,5,5,3,0.0,0.115,5,0.9409024457932009
+run2/01_analysis.py,plain,200,0.01672464423532518,0.04999999999999999,57,163,156,15,8,6,8,7,0.0,0.152,8,0.9409024457932009

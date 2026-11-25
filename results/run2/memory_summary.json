@@ -1,0 +1,26 @@
+{
+  "producer": "run2/01_analysis.py",
+  "blind_probe_records": 50,
+  "request_records": 50,
+  "stages": {
+    "recall_blind": 50
+  },
+  "status": {
+    "ok": 50
+  },
+  "all_in_locked_sample": true,
+  "all_in_preselected_subset": true,
+  "preselected_subset_in_locked_sample": 50,
+  "company_named": 0,
+  "known_outcome_non_null": 0,
+  "reasons_that_mention_p_deal_or_decision": 11,
+  "named_probe_records": 0,
+  "named_probe_planned_eligible_from_dry_run": {
+    "run": 28,
+    "skip_founder_in_name": 2,
+    "skip_founder_unknown": 20
+  },
+  "recall_vs_accuracy_association": "not estimable: no company recognised in the blind probe",
+  "persona_vote_accuracy_on_probe_pitches": 0.38,
+  "plain_vote_accuracy_on_probe_pitches": 0.38
+}

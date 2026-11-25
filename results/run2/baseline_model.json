@@ -1,0 +1,105 @@
+{
+  "producer": "run2/01_analysis.py",
+  "train_n": 1064,
+  "train_deal_rate": 0.5977443609022557,
+  "majority_class": 1,
+  "features": [
+    "intercept",
+    "log_ask",
+    "equity_pct",
+    "industry=Automotive",
+    "industry=Business Services",
+    "industry=Children/Education",
+    "industry=Electronics",
+    "industry=Fashion/Beauty",
+    "industry=Fitness/Sports/Outdoors",
+    "industry=Food and Beverage",
+    "industry=Green/CleanTech",
+    "industry=Health/Wellness",
+    "industry=Lifestyle/Home",
+    "industry=Liquor/Alcohol",
+    "industry=Media/Entertainment",
+    "industry=Pet Products",
+    "industry=Software/Tech",
+    "industry=Travel",
+    "industry=Uncertain/Other"
+  ],
+  "standardization": {
+    "la_mu": 12.148654329664295,
+    "la_sd": 0.8785448157974527,
+    "eq_mu": 13.792575187969925,
+    "eq_sd": 8.657853759117879,
+    "industries": [
+      "Automotive",
+      "Business Services",
+      "Children/Education",
+      "Electronics",
+      "Fashion/Beauty",
+      "Fitness/Sports/Outdoors",
+      "Food and Beverage",
+      "Green/CleanTech",
+      "Health/Wellness",
+      "Lifestyle/Home",
+      "Liquor/Alcohol",
+      "Media/Entertainment",
+      "Pet Products",
+      "Software/Tech",
+      "Travel",
+      "Uncertain/Other"
+    ]
+  },
+  "penalty": "L2 on all non-intercept coefficients; lam = 1/C",
+  "C_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0
+  ],
+  "cv": [
+    {
+      "C": 0.01,
+      "cv_logloss": 0.6697552365633341
+    },
+    {
+      "C": 0.1,
+      "cv_logloss": 0.669771109238203
+    },
+    {
+      "C": 1.0,
+      "cv_logloss": 0.6728169313668774
+    },
+    {
+      "C": 10.0,
+      "cv_logloss": 0.6745645831849244
+    },
+    {
+      "C": 100.0,
+      "cv_logloss": 0.6748523618982315
+    }
+  ],
+  "cv_folds": "5 company-grouped folds on train, seed 20261112",
+  "chosen_C": 0.01,
+  "coefficients": {
+    "intercept": 0.38816402591599153,
+    "log_ask": -0.11721376520267898,
+    "equity_pct": -0.17879783624357615,
+    "industry=Automotive": 0.0062921495481782904,
+    "industry=Business Services": -0.05039386648128525,
+    "industry=Children/Education": 0.056605005675485244,
+    "industry=Electronics": -0.01353638137787065,
+    "industry=Fashion/Beauty": -0.06983214344620392,
+    "industry=Fitness/Sports/Outdoors": 0.023800462144236825,
+    "industry=Food and Beverage": 0.023677053821836873,
+    "industry=Green/CleanTech": -0.015330913533576764,
+    "industry=Health/Wellness": -0.004529387731332709,
+    "industry=Lifestyle/Home": 0.06753392406606146,
+    "industry=Liquor/Alcohol": -0.008731356113230887,
+    "industry=Media/Entertainment": 0.00989329401820283,
+    "industry=Pet Products": 0.001083317728285095,
+    "industry=Software/Tech": -0.03152060576876357,
+    "industry=Travel": -0.01572220222989963,
+    "industry=Uncertain/Other": 0.020711649679876782
+  },
+  "evaluation_predicted_deal_rate": 0.975
+}

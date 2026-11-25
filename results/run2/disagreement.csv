@@ -1,0 +1,8 @@
+producer,item,n
+run2/01_analysis.py,pitches where majority choices differ,12
+run2/01_analysis.py,"persona right, plain wrong",5
+run2/01_analysis.py,"plain right, persona wrong",7
+run2/01_analysis.py,of which persona said deal,2
+run2/01_analysis.py,of which real outcome deal,7
+run2/01_analysis.py,both panels agree,188
+run2/01_analysis.py,both agree and right,73

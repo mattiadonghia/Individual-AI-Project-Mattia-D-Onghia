@@ -1,0 +1,60 @@
+{
+  "producer": "run2/01_analysis.py",
+  "model_calls_made": 0,
+  "inputs": {
+    "data/derived/runs/eval-v2/calls.jsonl": "8ea8f57be11f1c7d9e7c9a8450adba11f47cd254ac1f818b607ba02ad6a95c8f",
+    "data/derived/runs/eval-v2/predictions_lock.json": "7f503e6ad946169c57d309d1f676851218ee5ba4b061d093471378bdf9b9bf53",
+    "data/derived/runs/eval-v2/requests.jsonl": "9e45be7a095123f340f827a9bcb0cf59db16b95791b97b11db4f4314dbacd5d2",
+    "data/derived/runs/eval-v2-memory/calls.jsonl": "77e9a201526035c1ab055b8ce955c0ea6d231fb73e524aa647ff4dc0f2cf65ab",
+    "data/derived/runs/eval-v2-memory/requests.jsonl": "843827d344cb0bc1a52045d38558e43cf5084dd14b248427f13f9671baf8722d",
+    "data/derived/private.csv": "524d34c4cf9fdff5b4f3a5ce967e504fc1936501d247a1b935c675c4dc88be7e",
+    "config/protocol.json": "cbb3adf2df5b767ea2988fa3e872a507e24413ce8a6ce0f45c57f9c40c0d95de"
+  },
+  "protocol_hash_recomputed": "700ae298d688684c0e824808f37587e05bc3fcf304ff8e02203aba958d01ae5e",
+  "protocol_hash_matches_frozen": true,
+  "lock": {
+    "locked_at": "2026-11-24T15:08:43.905021+00:00",
+    "protocol_hash": "700ae298d688684c0e824808f37587e05bc3fcf304ff8e02203aba958d01ae5e",
+    "n_pitches": 200,
+    "n_planned": 200,
+    "answered_calls": 2000,
+    "missing_calls": 0
+  },
+  "call_checks": {
+    "status_counts": {
+      "ok": 2000
+    },
+    "attempt_counts": {
+      "1": 2000
+    },
+    "invalid_responses": [],
+    "requested_model_all_expected": true,
+    "init_model_all_expected": true,
+    "model_usage_only_expected": true,
+    "protocol_hash_all_frozen": true,
+    "failed_attempts_in_requests_not_in_calls": 0
+  },
+  "n_analysed_pitches": 200,
+  "n_company_clusters": 199,
+  "bootstrap": {
+    "reps": 5000,
+    "seed": 20261112,
+    "level": 0.95,
+    "unit": "company_group",
+    "type": "percentile"
+  },
+  "outputs": [
+    "baseline_model.json",
+    "calibration.csv",
+    "confusion.csv",
+    "disagreement.csv",
+    "memory_summary.json",
+    "metrics.csv",
+    "paired_comparisons.csv",
+    "panel_pitch.csv",
+    "panel_spread.csv",
+    "sample_flow.csv",
+    "single_calls.csv",
+    "subgroups.csv"
+  ]
+}
