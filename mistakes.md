@@ -185,3 +185,9 @@
 - `src/07_analyze.py --run-id eval-v2`: status complete; 200 pitches, both panels complete on all 200; memory section uses the blind probe only. `src/08_audit.py`: pass, no discrepancies (AUC, Brier, calibration, baselines and bootstrap intervals are not re-checked by the audit).
 - Headline (results/analysis/paired_comparisons.csv, primary row): persona_vote minus plain_vote accuracy = -0.01, 95% company-cluster bootstrap CI -0.045 to 0.025: inconclusive. Both panels are below the majority-class baseline (results/analysis/metrics.csv); AUCs of all model predictors are below 0.5. As predicted before the analysis, the no-deal lean drives the low accuracy.
 - Next: the autonomous run 2 in a fresh session, and the user's spreadsheet recomputation.
+
+## 2026-11-25: user's spreadsheet recomputation (plan "Verification")
+- The user, in Excel and without the agent computing anything, imported `results/analysis/spreadsheet_check.csv` and applied "at least 3 of 5 deal decisions" to each panel. The agent supplied only the import steps and the formulas, not the results.
+- User's values (pasted in chat): n_pitch 200; persona accuracy 0.39; plain accuracy 0.40; difference -0.01; pitches where the panels disagree 12.
+- Match with `results/analysis/paired_comparisons.csv` (primary row: n 200, difference -0.01, 5 + 7 discordant pitches) and `results/analysis/metrics.csv`: no discrepancy.
+- The user's workbook is kept outside `results/` (not produced by a script).
