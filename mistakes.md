@@ -198,3 +198,11 @@
 
 ## 2026-11-25: plan.md amended (deadline)
 - With the user's approval, plan.md delivery date changed from 2026-12-03 to 2026-12-06 (the course deadline); target submission 4 December. No change to design, analysis or gates; plan.md is not in the protocol hash.
+
+## 2026-11-25: professor's answers (reported by the user in chat)
+- The user reports that the professor said to proceed as proposed in docs/todo-week.md. Read as follows (no written proof yet; keep one if possible):
+  - Q2 error analysis: both sections, coding-agent errors and judge errors.
+  - Q3 data: raw CSV kept out of the repo (link and hash only); only derived files without personal data are published.
+  - Q6 named memory probe: company names may be sent on the eligible pitches (28 of 50 planned in results/dry_run_memory.json).
+  - Q7 sample: 200 pitches accepted (all 200 locked; early stop not used).
+- Still open, because todo-week.md gave no proposal for them: Q1 (where the analysis goes), Q4 (public or private repo), Q5 (reflection points).
