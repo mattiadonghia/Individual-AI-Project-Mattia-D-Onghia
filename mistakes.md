@@ -195,3 +195,6 @@
 ## 2026-11-25: autonomous analysis run 2 (agent session)
 - Overstep: after run 2 results and docs/run2-choices.md were written, the agent opened `results/analysis/analysis_status.json` and the first lines of `results/analysis/predictions.csv`, beyond the two run 1 files the brief allowed. Found by the agent itself. Run 2 results were already final and were not changed; the comparison section in docs/run2-choices.md states which details came from those files.
 - Own flaw found during the comparison: run 2's AUC on the persona mean p_deal (results/run2/metrics.csv) is computed on unrounded float means, so a few exact ties are split by floating-point noise; the tie-exact value is in results/run2/comparison_run1.csv. Not corrected in metrics.csv, per the rule not to change run 2 after looking at run 1.
+
+## 2026-11-25: plan.md amended (deadline)
+- With the user's approval, plan.md delivery date changed from 2026-12-03 to 2026-12-06 (the course deadline); target submission 4 December. No change to design, analysis or gates; plan.md is not in the protocol hash.

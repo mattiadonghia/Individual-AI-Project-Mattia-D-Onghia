@@ -3,7 +3,7 @@
 Approved by the user on 2026-11-15; amended with the user's approval on 2026-11-18
 (random processing order and early-stop rule; named memory probe restricted;
 schedule); amended again on 2026-11-23 after the first pilot (forced decision,
-majority vote as primary, see "Aggregation"). Delivery: **2026-12-03**. Claude and Claude Code use confirmed by the user.
+majority vote as primary, see "Aggregation"); delivery moved to 6 December with the user's approval on 2026-11-25. Delivery: **2026-12-06** (course deadline 11:59 p.m.; target submission 4 December). Claude and Claude Code use confirmed by the user.
 Status: preparation done offline; no live model call yet. Current facts come from results/.
 Previous versions (not findings): docs/plan-approved-2026-11-12.md (v1, debate + chair)
 and docs/plan-original-2026-11-05.md (first draft).
@@ -136,4 +136,4 @@ and docs aligned on 2026-11-15; v1 documents archived in docs/archive-v1/.
 ## Schedule
 Code alignment done 15 November; amendments 18 November; canary, pilot, review,
 freeze 18–19; evaluation and memory probes 20–26; analysis, audit, recomputation
-27–29; writing 30 November–2 December; delivery 3 December 2026. Never fabricate runs, reviews or checks.
+27–29; writing 30 November–3 December; target submission 4 December; deadline 6 December 2026. Never fabricate runs, reviews or checks.
