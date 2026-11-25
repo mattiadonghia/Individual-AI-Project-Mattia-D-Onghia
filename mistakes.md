@@ -206,3 +206,8 @@
   - Q6 named memory probe: company names may be sent on the eligible pitches (28 of 50 planned in results/dry_run_memory.json).
   - Q7 sample: 200 pitches accepted (all 200 locked; early stop not used).
 - Still open, because todo-week.md gave no proposal for them: Q1 (where the analysis goes), Q4 (public or private repo), Q5 (reflection points).
+
+## 2026-11-25: named memory probe (eval-v2-memory), official run
+- After the professor's OK (reported by the user) and the user's go-ahead: `src/05_run_experiment.py memory --run-id eval-v2-memory --max-calls 28`. Status complete: 28 new attempts, all ok at the first attempt; 78 successful calls in the run (the 50 blind calls were reused from cache, same call ids and prompts). Protocol hash equal to the frozen one; model claude-sonnet-5-5 only; only StructuredOutput; no MCP; no canary leak; no duplicate ids. The payload held the blind card plus company_name; no founder names were sent.
+- Result (results/analysis/memory_probes.csv): on 26 of 28 named pitches the model stated no known outcome. On 2 it gave an outcome (1 right, 1 wrong). Both reasons read as forecasts from the card ("Hypothesis…", "Forecast (pre-memory): p_deal≈0.35"), not as recalled facts: weak evidence of memory. Panel accuracy on the 50 memory pitches is 19/50 for both panels. The blind-only launcher deviation (tools/memory_blind_only.py) is now superseded: the full memory phase has been run by the numbered producer.
+- src/06_scribe.py, src/07_analyze.py and src/08_audit.py rerun: only results/analysis/memory_probes.csv and the memory scribe files changed; headline and metrics unchanged; audit pass.
