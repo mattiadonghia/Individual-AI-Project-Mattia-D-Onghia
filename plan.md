@@ -4,7 +4,7 @@ Approved by the user on 2026-11-15; amended with the user's approval on 2026-11-
 (random processing order and early-stop rule; named memory probe restricted;
 schedule); amended again on 2026-11-23 after the first pilot (forced decision,
 majority vote as primary, see "Aggregation"); delivery moved to 6 December with the user's approval on 2026-11-25. Delivery: **2026-12-06** (course deadline 11:59 p.m.; target submission 4 December). Claude and Claude Code use confirmed by the user.
-Status: preparation done offline; no live model call yet. Current facts come from results/.
+Status (updated 2026-11-29 with the user's approval): all model calls done (2000 evaluation + 78 memory, 23–25 November); analysis, audit and checks complete. Current facts come from results/.
 Previous versions (not findings): docs/plan-approved-2026-11-12.md (v1, debate + chair)
 and docs/plan-original-2026-11-05.md (first draft).
 

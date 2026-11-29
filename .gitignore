@@ -19,3 +19,8 @@ data/derived/private.csv
 data/derived/runs/
 data/derived/*lock.json
 data/derived/subscription_check.json
+
+# Derived from raw text: original descriptions contain entrepreneur names (regenerate with src/02_strip_prefix.py)
+data/derived/descriptions_stripped.csv
+# Student working spreadsheet
+spreadsheet_check_manual.xlsx

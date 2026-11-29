@@ -76,7 +76,24 @@ checks = {
     "audit discrepancies": (str(len(audit["discrepancies"])), "0 discrepancies"),
     "run2 logistic": (f3(run2.set_index("system").loc["baseline_logistic", "accuracy"]), "accuracy 0.610 in run 2"),
 }
+ea = ROOT.joinpath("docs/error-analysis.md").read_text().replace("−", "-")
+plain4 = metrics.loc["plain_4_dec", "auc"]
+ea_checks = {
+    "EA deals found": (f"{metrics.loc['persona_vote', 'true_deal']} of the {metrics.loc['persona_vote', ['true_deal', 'false_no_deal']].sum()} real deals", None),
+    "EA p half": (f"{status['decision_consistency']['p_exactly_half']} of 2000", None),
+    "EA short": (f"{short_n} of the 200", None),
+    "EA sd": (f"{f3(status['mean_within_pitch_sd']['persona'])} for the personas and {f3(status['mean_within_pitch_sd']['plain'])}", None),
+    "EA discordant": (f"only {p.candidate_only_correct + p.reference_only_correct} of 200", None),
+    "EA plain4 auc": (f3(plain4), None),
+    "EA named": (f"On {int(memory.named_outcome.notna().sum())} of the {int(memory.named_probe_run.sum())} named", None),
+    "EA blind p_deal": (str("reasons that slip into p_deal/decision language: 11" in run2_head), None),
+    "EA run2 logistic": (f"{f3(metrics.loc['baseline_logistic', 'accuracy'])} in run 1 and {f3(run2.set_index('system').loc['baseline_logistic', 'accuracy'])} in run 2", None),
+}
 fail = 0
+for name, (value, _) in ea_checks.items():
+    ok = value == "True" if name == "EA blind p_deal" else value in ea.replace("\n", " ")
+    fail += not ok
+    print(("OK  " if ok else "FAIL") + f" {name}: {value!r}")
 for name, (value, snippet) in checks.items():
     if name == "single auc < 0.5":
         ok = value == "True"

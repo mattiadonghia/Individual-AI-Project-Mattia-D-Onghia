@@ -5,9 +5,9 @@ Idea 11 of the brief ("Synthetic investors"). The agent was Claude Code. The jud
 `claude-sonnet-5-5`, used through a subscription under an exception the professor granted
 (`config/protocol.json`, `professor_exception_confirmed`).
 
-> **Status: draft (2026-11-25).** The analysis, verification and memory probes are complete.
-> Still to write: the error analysis, `docs/error-analysis.md`, and the reflection,
-> `docs/reflection.md`, which the student writes.
+> **Status (2026-11-29).** The analysis, verification, memory probes and error analysis
+> ([`docs/error-analysis.md`](docs/error-analysis.md)) are complete. The reflection,
+> `docs/reflection.md`, is written by the student.
 
 ## In one paragraph
 
@@ -28,6 +28,8 @@ Three independent checks reproduce the headline:
 - an audit script;
 - the student's own spreadsheet;
 - a second, autonomous analysis run.
+
+The student also checked six of the agent's claims about the raw data by hand. All six match.
 
 The model did not seem to recognise the companies.
 
@@ -117,8 +119,9 @@ contrast of two prompts on the same cards.
   to `results/scribe/RUN/` with no rewriting.
 
 All 2000 evaluation calls succeeded at the first attempt, with no retries and no usage
-limit hit. The record of every call is in `mistakes.md`, entries from 2026-11-23 to
-2026-11-24.
+limit hit. `mistakes.md` (entries from 2026-11-23 to 2026-11-24) has the checks made on each
+block of 200 calls. The per-call records are in `data/derived/runs/`, which is not published
+(see section 7).
 
 ## 4. Results
 
@@ -205,7 +208,7 @@ The brief asks for checks of what was checked, how, and against what.
 | Student's recomputation | The student recomputed in Excel, without the agent, from `results/analysis/spreadsheet_check.csv` | primary row | identical: 200 pitches, 0.39 vs 0.40, −0.01, 12 disagreements (`mistakes.md`, 2026-11-25) |
 | Workflow vs agent | Run 1: step by step, with the student approving each choice. Run 2: an autonomous fresh session that saw neither run 1's outputs nor its code (`run2/`, `results/run2/`) | run 1 | same primary result and conclusions; the differences are listed in [`docs/run2-choices.md`](docs/run2-choices.md) |
 | Isolation of every call | requested vs returned model, tool list, MCP, canary, duplicates and protocol hash, checked on each block | `config/protocol.json`, frozen hash | all OK on 2000 + 78 calls (`mistakes.md`) |
-| Pilot review | the student read the scribe summary of all 100 pilot answers | card-only reasoning, no names | 10 of 10 approved (`data/derived/pilot_review.csv`) |
+| Pilot review | the agent read all 100 pilot answers and wrote suggestions (`docs/pilot-v3-review-notes.md`); the student decided and marked each pitch | card-only reasoning, no names | 10 of 10 approved by the student (`data/derived/pilot_review.csv`) |
 | Dataset claims | six AI claims about the raw data (`results/manual_check_sheet.md`) | the student's own count in Excel (26 and 29 November) | 6 of 6 match (`data/derived/manual_checks.csv`); for C6 the name matches after removing spaces and punctuation |
 
 **Run 1 vs run 2.** Every number fixed by the plan matches. The differences appear only
@@ -224,7 +227,9 @@ None of these changes the answer to Q1 or Q2.
 - The CLI has no temperature setting. The plain panel's variety is whatever the service
   produces, and it was small.
 - There are 200 pitches. The interval for Q1 can rule out only large differences.
-- The memory probes are weak evidence (see the caveat above). 22 of the 50 pitches had no
+- The memory probes are weak evidence (see the caveat above). The memory section of
+  `results/run2/headline.md` was written before the named probe ran, so it still says no
+  named probe was run. It is a dated snapshot of run 2 and was left unchanged. 22 of the 50 pitches had no
   named probe, because founder names were missing or appeared in the company name.
 - Season subgroups are small (8–20 pitches) and are only descriptive
   (`results/analysis/subgroups.csv`).
@@ -255,9 +260,14 @@ uv run python src/08_audit.py --run-id eval-v2
 uv run python run2/01_analysis.py && uv run python run2/02_headline.py && uv run python run2/03_compare_run1.py
 ```
 
-The per-call records (`data/derived/runs/`) are kept out of git because of their size and
-the company names in the memory run. The analysis needs them, so it can be rerun only by
-someone who holds them.
+**What is not published.** The raw CSV, `data/derived/private.csv`,
+`data/derived/descriptions_stripped.csv` (it keeps the original descriptions, which contain
+some entrepreneur names) and the per-call records in `data/derived/runs/` are kept out of
+git. The analysis needs the call records, so it can be rerun only by someone who holds them.
+Company names do appear in the published files: in `company_group` in
+`results/analysis/predictions.csv` (used for the company-cluster bootstrap) and in the
+memory-probe scribe files, because the named probe sent them. The professor allowed company
+names. No entrepreneur names are published.
 
 ## 8. Repository layout
 
@@ -266,19 +276,20 @@ AGENTS.md, CLAUDE.md   standing instructions for the agent
 plan.md                question, theory, test (approved, amended with dates)
 mistakes.md            where the agent went wrong and how it was found; full run log
 data/README.md         data dictionary (generated)
-data/derived/          cards, splits, pilot review, manual checks (raw data not included)
+data/derived/          blind cards, pilot review, manual checks (raw data not included)
 agents/, config/       persona prompts, protocol settings
 src/01–09              the pipeline, numbered in run order
 run2/                  autonomous analysis run 2 (outside src/ so the frozen hash is unchanged)
-tools/                 blind-only memory launcher (a logged deviation, now superseded)
+tools/                 README/error-analysis number check; blind-only memory launcher (superseded)
 results/               every table and figure; each file comes from one script
-docs/                  protocol, runbook, run 2 choices, archived plans
+docs/                  error analysis, reflection, protocol, runbook, run 2 choices, archived plans
 ```
 
 ## 9. Deliverables
 
 - Code and this README, which holds the analysis.
-- Error analysis: `docs/error-analysis.md` *(to write)*, built from `mistakes.md`.
+- Error analysis: [`docs/error-analysis.md`](docs/error-analysis.md), built from `mistakes.md`.
+  Its numbers are checked by `tools/check_readme_numbers.py`.
 - Reflection: `docs/reflection.md` *(written by the student)*. It covers what went wrong,
   why, and what that implies for relying on the agent next time.
 - A zip of this repository, as a backup to the GitHub link.
