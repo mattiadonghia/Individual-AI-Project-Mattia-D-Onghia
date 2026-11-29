@@ -228,3 +228,10 @@
 - Student, by hand: fill data/derived/manual_checks.csv (6 claims, results/manual_check_sheet.md); review README; write docs/reflection.md (what went wrong, why, implications); keep the professor's written confirmation; turn off GitHub AI training, create the public repo; zip and Blackboard by 4 December.
 - Agent, next: docs/error-analysis.md (coding-agent errors and judge errors); data-policy pass before the public push (company names in results/analysis/predictions.csv `company_group`, memory scribe files, derived cards; untracked spreadsheet_check_manual.xlsx); update README after manual checks; push only after the student's OK.
 - Nothing pushed; no remote yet. All judge calls are finished (2000 evaluation + 78 memory); no further model calls planned.
+
+## 2026-11-29 — Manual dataset checks C1–C6 completed
+- The user did C1, C2, C3, C5 and C6 in Excel and reported in chat: C1 confirmed; C2 509 / 765 / 0 / 0; C3 16; C5 confirmed; C6 confirmed. C4 was done on 26 November.
+- The agent transcribed the user's values into `data/derived/manual_checks.csv` (marked "dictated by the user") and did not fill any value itself.
+- At the user's request the agent also recomputed all six claims from the raw file (read only). All match.
+- Near miss: the agent's first C6 recheck used a literal substring match and found only 3 of 8 names (e.g. "fish fry" vs "FishFry"). The pipeline normalises spaces and punctuation (`src/my_analysis/preparation.py`, `name_match`); under that rule all 8 match. Lesson: recheck with the same rule the claim was made with, and say which rule in the note.
+- README "Dataset claims" row updated; `tools/check_readme_numbers.py` still reports all match.

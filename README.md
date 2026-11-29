@@ -206,7 +206,7 @@ The brief asks for checks of what was checked, how, and against what.
 | Workflow vs agent | Run 1: step by step, with the student approving each choice. Run 2: an autonomous fresh session that saw neither run 1's outputs nor its code (`run2/`, `results/run2/`) | run 1 | same primary result and conclusions; the differences are listed in [`docs/run2-choices.md`](docs/run2-choices.md) |
 | Isolation of every call | requested vs returned model, tool list, MCP, canary, duplicates and protocol hash, checked on each block | `config/protocol.json`, frozen hash | all OK on 2000 + 78 calls (`mistakes.md`) |
 | Pilot review | the student read the scribe summary of all 100 pilot answers | card-only reasoning, no names | 10 of 10 approved (`data/derived/pilot_review.csv`) |
-| Dataset claims | six AI claims about the raw data (`results/manual_check_sheet.md`) | the student's own count | *to fill in `data/derived/manual_checks.csv`* |
+| Dataset claims | six AI claims about the raw data (`results/manual_check_sheet.md`) | the student's own count in Excel (26 and 29 November) | 6 of 6 match (`data/derived/manual_checks.csv`); for C6 the name matches after removing spaces and punctuation |
 
 **Run 1 vs run 2.** Every number fixed by the plan matches. The differences appear only
 where `plan.md` leaves a choice open:
