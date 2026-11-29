@@ -269,6 +269,14 @@ Company names do appear in the published files: in `company_group` in
 memory-probe scribe files, because the named probe sent them. The professor allowed company
 names. No entrepreneur names are published.
 
+**Git history of the public repository.** `data/derived/descriptions_stripped.csv` was
+committed by mistake in the early commits and removed on 2026-11-29. To keep it out of the
+public history as well, the published branch `public` is the full local history (every
+commit, with its date and message) with that one file removed from each commit
+(`git filter-branch --index-filter`). Nothing else differs, so the commit hashes differ from
+the hashes quoted in `mistakes.md`, but the dates and messages match. The student chose this
+over a single squashed commit so the process stays visible.
+
 ## 8. Repository layout
 
 ```
