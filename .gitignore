@@ -24,3 +24,6 @@ data/derived/subscription_check.json
 data/derived/descriptions_stripped.csv
 # Student working spreadsheet
 spreadsheet_check_manual.xlsx
+
+# Student working spreadsheets
+data/derived/*.xlsx

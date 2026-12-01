@@ -2,7 +2,7 @@
 
 `plan.md` è il riferimento: leggerlo per primo. Questa cartella spiega in italiano i profili; i prompt inglesi esatti sono in [agents.json](../config/agents.json) e sono gli unici che arrivano al modello. La versione v1 (dibattito, chair, benchmark umano) è archiviata in [docs/archive-v1/](../docs/archive-v1/).
 
-**Stato: configurazione, nessun esperimento eseguito.** Le numerosità sotto sono scelte di disegno, non risultati.
+**Stato (1 dicembre 2026): esperimento concluso.** Le numerosità sotto erano scelte di disegno; i risultati sono nel [README](../README.md) principale.
 
 ## Ruoli
 

@@ -5,9 +5,19 @@ Idea 11 of the brief ("Synthetic investors"). The agent was Claude Code. The jud
 `claude-sonnet-5-5`, used through a subscription under an exception the professor granted
 (`config/protocol.json`, `professor_exception_confirmed`).
 
-> **Status (2026-11-29).** The analysis, verification, memory probes and error analysis
-> ([`docs/error-analysis.md`](docs/error-analysis.md)) are complete. The reflection,
-> `docs/reflection.md`, is written by the student.
+> **Status (2026-12-01): complete.** The analysis, verification, memory probes,
+> figures, error analysis and reflection are all in this repository.
+
+## Where to find each part
+
+| What the brief asks for | Where it is |
+|---|---|
+| **1. Code of the agents** | The judge agents are prompts: the exact text sent to the model is in [`config/agents.json`](config/agents.json); [`agents/`](agents/README.md) explains each persona and the plain "generic" judge. The code that calls them in isolated contexts is [`src/my_analysis/transport.py`](src/my_analysis/transport.py), driven by [`src/05_run_experiment.py`](src/05_run_experiment.py). The full pipeline is [`src/01–09`](src/), numbered in run order (section 8). |
+| **2. README** | This file: question, method, results with figures, verification, limitations, reproduction and layout. |
+| **3. Error analysis** | [`docs/error-analysis.md`](docs/error-analysis.md): errors of the coding agent and of the judge model, where they were, how they were found and analysed. The raw log is [`mistakes.md`](mistakes.md). |
+| **4. Reflection** | [`docs/reflection.md`](docs/reflection.md): what went wrong, why, and what it means for relying on the agent next time (the brief's reflection points). |
+| Plan and theory | [`plan.md`](plan.md), approved before any model saw the data |
+| Results and figures | [`results/`](results/); figures in [`results/figures/`](results/figures/) |
 
 ## In one paragraph
 
@@ -23,6 +33,8 @@ so the result is inconclusive.
 **Both panels did worse than the trivial rule "always say deal"** (0.605). The model said
 "deal" rarely, while most real pitches got a deal. Its probabilities also ranked pitches no
 better than chance (AUC below 0.5).
+
+![Accuracy of the two model panels and of three baselines on the 200 evaluation pitches](results/figures/fig1_accuracy.png)
 
 Three independent checks reproduce the headline:
 - an audit script;
@@ -145,6 +157,13 @@ Source: `results/analysis/paired_comparisons.csv`, primary row.
 - Personas add very little variety. The mean within-pitch SD of `p_deal` is 0.021 for the
   personas and 0.017 for the plain calls (`results/analysis/analysis_status.json`).
 
+![Paired accuracy differences with 95% bootstrap intervals; only the primary contrast is highlighted](results/figures/fig4_paired_differences.png)
+
+Per pitch, the two panels give almost the same mean `p_deal`, and pitches that got a deal
+are not separated from those that did not:
+
+<img src="results/figures/fig5_panels_agree.png" alt="Persona-panel mean p_deal against plain-panel mean p_deal, one point per pitch, marked by real outcome" width="520">
+
 ### Q2: agreement with the real sharks
 
 Source: `results/analysis/metrics.csv`. The evaluation deal rate is 0.605.
@@ -163,11 +182,22 @@ Source: `results/analysis/metrics.csv`. The evaluation deal rate is 0.605.
   deals. No single call ever gave `p_deal` above 0.50 (`results/run2/headline.md`). The
   model chose "deal" only at exactly 0.50, which happened 267 times out of 2000. No
   decision contradicted its own probability.
+
+![Animation: the 2000 judge calls filling the p_deal histogram; none falls above 0.5](results/figures/anim_pdeal.gif)
+
+![Real deals and real no-deals caught by each predictor](results/figures/fig3_deals_caught.png)
+
 - **No ranking skill.** Both panels have an AUC below 0.5. So does every single call's
   `p_deal`, persona or plain. Single-call accuracies range from 0.375 to 0.425.
 - Calibration is shown in `results/analysis/calibration.png`.
 
 ![Calibration](results/analysis/calibration.png)
+
+**About the figures.** `results/analysis/calibration.png` is drawn by `src/07_analyze.py`.
+The other figures in `results/figures/` are drawn by `tools/make_figures.py`, added after
+the freeze. It lives outside `src/` so the frozen protocol hash stays unchanged. It reads
+only `results/analysis/*.csv` and computes no new statistic. The static version of the
+animation is `results/figures/fig2_pdeal_distribution.png`.
 
 ### Memory: did the model recognise the companies?
 
@@ -258,6 +288,8 @@ uv run python src/06_scribe.py --run-id eval-v2
 uv run python src/07_analyze.py --run-id eval-v2
 uv run python src/08_audit.py --run-id eval-v2
 uv run python run2/01_analysis.py && uv run python run2/02_headline.py && uv run python run2/03_compare_run1.py
+uv run python tools/make_figures.py          # figures in results/figures/
+uv run python tools/check_readme_numbers.py  # every number quoted here vs results/
 ```
 
 **What is not published.** The raw CSV, `data/derived/private.csv`,
@@ -288,16 +320,20 @@ data/derived/          blind cards, pilot review, manual checks (raw data not in
 agents/, config/       persona prompts, protocol settings
 src/01–09              the pipeline, numbered in run order
 run2/                  autonomous analysis run 2 (outside src/ so the frozen hash is unchanged)
-tools/                 README/error-analysis number check; blind-only memory launcher (superseded)
+tools/                 figures (make_figures.py); README/error-analysis number check;
+                       blind-only memory launcher (superseded)
 results/               every table and figure; each file comes from one script
+results/figures/       README figures and animation (tools/make_figures.py)
 docs/                  error analysis, reflection, protocol, runbook, run 2 choices, archived plans
 ```
 
 ## 9. Deliverables
 
-- Code and this README, which holds the analysis.
+- Code and this README, which holds the analysis and the figures.
 - Error analysis: [`docs/error-analysis.md`](docs/error-analysis.md), built from `mistakes.md`.
   Its numbers are checked by `tools/check_readme_numbers.py`.
-- Reflection: `docs/reflection.md` *(written by the student)*. It covers what went wrong,
-  why, and what that implies for relying on the agent next time.
-- A zip of this repository, as a backup to the GitHub link.
+- Reflection: [`docs/reflection.md`](docs/reflection.md). A Claude subagent wrote the first
+  draft from the project log at the student's request; the student completed and revised
+  it. The file says so, and the professor was told before submission. It covers what went
+  wrong, why, and what that implies for relying on the agent next time.
+- A zip of this repository, posted on Blackboard with the GitHub link as a backup.

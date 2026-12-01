@@ -81,6 +81,8 @@ This is the error behind the main result.
 - The model chose "deal" only when `p_deal` was exactly 0.50. That happened in 267 of 2000
   calls (`results/analysis/analysis_status.json`).
 
+![Distribution of single-call p_deal for the persona and plain calls; nothing lies above the 0.5 threshold](../results/figures/fig2_pdeal_distribution.png)
+
 **Where it was found.** The first pilot (23 Nov) showed every p_deal between 0.30 and 0.50.
 After the forced decision was added, the second pilot gave 84 no_deal out of 100 answers.
 
@@ -102,7 +104,12 @@ the same as five plain calls:
 - The two panels choose differently on only 12 of 200 pitches
   (`results/analysis/paired_comparisons.csv`).
 
-The persona text changes the wording of the reasons more than the forecast.
+The persona text changes the wording of the reasons more than the forecast. In the figure
+below, almost every pitch sits near the line of equal forecasts:
+
+<img src="../results/figures/fig5_panels_agree.png" alt="Persona-panel mean p_deal against plain-panel mean p_deal, one point per pitch" width="480">
+
+The figures are drawn by `tools/make_figures.py` from `results/analysis/predictions.csv`.
 
 ### B3. A probability that does not rank
 
