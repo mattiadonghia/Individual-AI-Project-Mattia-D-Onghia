@@ -12,12 +12,13 @@ Idea 11 of the brief ("Synthetic investors"). The agent was Claude Code. The jud
 
 | What the brief asks for | Where it is |
 |---|---|
-| **1. Code of the agents** | The judge agents are prompts: the exact text sent to the model is in [`config/agents.json`](config/agents.json); [`agents/`](agents/README.md) explains each persona and the plain "generic" judge. The code that calls them in isolated contexts is [`src/my_analysis/transport.py`](src/my_analysis/transport.py), driven by [`src/05_run_experiment.py`](src/05_run_experiment.py). The full pipeline is [`src/01–09`](src/), numbered in run order (section 8). |
+| **1. Code of the agents** | The judge agents are prompts: the exact text sent to the model is in [`config/agents.json`](config/agents.json); [`agents/`](agents/README.md) explains each persona and the plain "generic" judge. The code that calls them in isolated contexts is [`src/my_analysis/transport.py`](src/my_analysis/transport.py), driven by [`src/05_run_experiment.py`](src/05_run_experiment.py). The full pipeline is [`src/01–09`](src/), numbered in run order (section 9). |
 | **2. README** | This file: question, method, results with figures, verification, limitations, reproduction and layout. |
 | **3. Error analysis** | [`docs/error-analysis.md`](docs/error-analysis.md): errors of the coding agent and of the judge model, where they were, how they were found and analysed. The raw log is [`mistakes.md`](mistakes.md). |
 | **4. Reflection** | [`docs/reflection.md`](docs/reflection.md): what went wrong, why, and what it means for relying on the agent next time (the brief's reflection points). |
 | Plan and theory | [`plan.md`](plan.md), approved before any model saw the data |
 | Results and figures | [`results/`](results/); figures in [`results/figures/`](results/figures/) |
+| Reusing the design | Section 7, "How to reuse this design": what to keep and what to change for another dataset |
 
 ## In one paragraph
 
@@ -133,7 +134,7 @@ contrast of two prompts on the same cards.
 All 2000 evaluation calls succeeded at the first attempt, with no retries and no usage
 limit hit. `mistakes.md` (entries from 2026-11-23 to 2026-11-24) has the checks made on each
 block of 200 calls. The per-call records are in `data/derived/runs/`, which is not published
-(see section 7).
+(see section 8).
 
 ## 4. Results
 
@@ -268,7 +269,42 @@ None of these changes the answer to Q1 or Q2.
 - `config/protocol.json` still says `deadline: 2026-12-03`. The file is hashed by the
   freeze, so it was left as is. The real deadline is in `plan.md`.
 
-## 7. How to reproduce
+## 7. How to reuse this design
+
+The result above holds for one model and thin cards, so it should not be generalised. The
+method can be. Here is the general question it answers: *does prompt condition A predict a
+real, already recorded outcome better than prompt condition B, when the model sees only a
+blind card?* Personas against plain calls is one choice of A and B. The same structure fits
+other records with a known outcome, such as crowdfunding campaigns, accelerator or grant
+selections, or pitches from other shows.
+
+The code is a working example, not a package. Some parts carry over unchanged, and others
+are specific to Shark Tank and must be rewritten:
+
+| Keep as it is | Change for your data |
+|---|---|
+| Isolated calls with tools, memory and web disabled, plus a canary (`src/my_analysis/transport.py`) | Raw import and outcome column (`import_raw` in `src/my_analysis/preparation.py`) |
+| Protocol hash and freeze (`protocol_hash` in `storage.py`, `freeze` in `experiment.py`) | Card fields and how each card is built (`CARD_FIELDS`, `blind_card` in `preparation.py`); the same list appears in the common prompt |
+| Predictions locked before labels are joined (`lock_predictions`) | The conditions compared and the outcome wording in the prompts (`config/agents.json`), with the response schema (`validate_response` in `experiment.py`) |
+| Paired accuracy with a company-cluster bootstrap (`paired_accuracy` in `evaluation.py`) | Model, sample sizes, seed and decision rule (`config/protocol.json`) |
+| The "always majority class" baseline, an independent audit (`src/08_audit.py`), the scribe (`src/06_scribe.py`) and the number check (`tools/check_readme_numbers.py`) | Baseline features (`fit_baselines`) and the memory probes, which rely on company and founder names (`named_probe_plan`) |
+
+Steps, in order: write and approve `plan.md` before any model sees the data; build blind
+cards; run a canary; run a pilot that a person reviews; freeze; run the evaluation; lock the
+predictions; run memory probes; analyse; audit and recompute independently.
+
+The way of working with the coding agent carries over to any analysis, with or without LLM
+judges:
+- standing rules in `AGENTS.md`;
+- a running log of mistakes (`mistakes.md`);
+- numbered scripts, each the only producer of its result files;
+- human review forms that the agent may not fill;
+- a second, autonomous analysis run as a check.
+
+`transport.py` calls the `claude` CLI. To use another provider, rewrite `claude_command` and
+`invoke`, and keep the isolation checks.
+
+## 8. How to reproduce
 
 You need [uv](https://docs.astral.sh/uv/), the raw CSV at `data/raw/Shark Tank US.csv`
 (with the SHA-256 above), and, for the live phases only, a logged-in `claude` CLI.
@@ -309,7 +345,7 @@ commit, with its date and message) with that one file removed from each commit
 the hashes quoted in `mistakes.md`, but the dates and messages match. The student chose this
 over a single squashed commit so the process stays visible.
 
-## 8. Repository layout
+## 9. Repository layout
 
 ```
 AGENTS.md, CLAUDE.md   standing instructions for the agent
@@ -327,7 +363,7 @@ results/figures/       README figures and animation (tools/make_figures.py)
 docs/                  error analysis, reflection, protocol, runbook, run 2 choices, archived plans
 ```
 
-## 9. Deliverables
+## 10. Deliverables
 
 - Code and this README, which holds the analysis and the figures.
 - Error analysis: [`docs/error-analysis.md`](docs/error-analysis.md), built from `mistakes.md`.

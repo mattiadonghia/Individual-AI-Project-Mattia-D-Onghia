@@ -267,3 +267,7 @@
 - The four deliverables in the professor's message (code of the agents, README, error analysis, reflection) are mapped in the README table "Where to find each part".
 - Left to the student: post the GitHub link and the zip on Blackboard (Individual AI assignment) by 4 December; turn off GitHub AI training in the account settings; keep the professor's written replies.
 - Notes for a reviewer: the reflection is about 790 words, so a little over one page; its first draft was written by a Claude subagent and the file says so. Local `main` keeps the original author email, so commit hashes differ from GitHub's.
+
+## 2026-12-01: README section "How to reuse this design" (at the user's request, plan approved)
+- New README section 7: the general question the method answers, a keep/change table naming the files and functions, the steps in order, the agent workflow, and the provider caveat. It states that the code is an example, not a package, and that the result should not be generalised. No result numbers, so the number check is unchanged (all match). Sections 7–9 were renumbered to 8–10, with their cross-references.
+- Caught while drafting, before saving: the plan said the card allowlist is in `config/protocol.json`; it is `CARD_FIELDS` in `src/my_analysis/preparation.py`, repeated in the common prompt. Every function named in the section was checked with grep before the commit.
