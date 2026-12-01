@@ -271,15 +271,13 @@ None of these changes the answer to Q1 or Q2.
 
 ## 7. How to reuse this design
 
-The result above holds for one model and thin cards, so it should not be generalised. The
-method can be. Here is the general question it answers: *does prompt condition A predict a
-real, already recorded outcome better than prompt condition B, when the model sees only a
-blind card?* Personas against plain calls is one choice of A and B. The same structure fits
-other records with a known outcome, such as crowdfunding campaigns, accelerator or grant
-selections, or pitches from other shows.
+Personas against plain calls is one pair of prompt conditions. The same setup can test any
+pair against an outcome that is already on record, as long as the model sees only a blind
+card: crowdfunding campaigns, accelerator or grant decisions, pitches from other shows. What
+transfers is the method. The result does not, for the reasons in section 6.
 
-The code is a working example, not a package. Some parts carry over unchanged, and others
-are specific to Shark Tank and must be rewritten:
+The code is a working example, not a package. Part of it carries over as it is, and part is
+tied to Shark Tank:
 
 | Keep as it is | Change for your data |
 |---|---|
@@ -289,20 +287,10 @@ are specific to Shark Tank and must be rewritten:
 | Paired accuracy with a company-cluster bootstrap (`paired_accuracy` in `evaluation.py`) | Model, sample sizes, seed and decision rule (`config/protocol.json`) |
 | The "always majority class" baseline, an independent audit (`src/08_audit.py`), the scribe (`src/06_scribe.py`) and the number check (`tools/check_readme_numbers.py`) | Baseline features (`fit_baselines`) and the memory probes, which rely on company and founder names (`named_probe_plan`) |
 
-Steps, in order: write and approve `plan.md` before any model sees the data; build blind
-cards; run a canary; run a pilot that a person reviews; freeze; run the evaluation; lock the
-predictions; run memory probes; analyse; audit and recompute independently.
-
-The way of working with the coding agent carries over to any analysis, with or without LLM
-judges:
-- standing rules in `AGENTS.md`;
-- a running log of mistakes (`mistakes.md`);
-- numbered scripts, each the only producer of its result files;
-- human review forms that the agent may not fill;
-- a second, autonomous analysis run as a check.
-
-`transport.py` calls the `claude` CLI. To use another provider, rewrite `claude_command` and
-`invoke`, and keep the isolation checks.
+The steps run in the order of the gates in section 3, and
+[`docs/protocol.md`](docs/protocol.md) describes each phase. The reflection covers which
+checks on the coding agent paid off. `transport.py` calls the `claude` CLI, so another
+provider needs a new `claude_command` and `invoke`; the isolation checks stay as they are.
 
 ## 8. How to reproduce
 
