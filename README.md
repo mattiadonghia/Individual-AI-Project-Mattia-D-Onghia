@@ -356,7 +356,5 @@ docs/                  error analysis, reflection, protocol, runbook, run 2 choi
 
 - Code and this README, which holds the analysis and the figures.
 - Error analysis: [`docs/error-analysis.md`](docs/error-analysis.md), built from `mistakes.md`.
-  Its numbers are checked by `tools/check_readme_numbers.py`.
-- Reflection: [`docs/reflection.md`](docs/reflection.md). It covers what went
-  wrong, why, and what that implies for relying on the agent next time.
-- A zip of this repository, posted on Blackboard with the GitHub link as a backup.
+- Reflection: [`docs/reflection.md`](docs/reflection.md).
+- A zip of this repository.
