@@ -284,3 +284,4 @@
 
 ## 2026-12-03: authorship statement (at the user's request; not a mistake)
 - README gets a "How this was made" paragraph written by the user, plus one sentence on the first draft of the reflection. The separate attribution lines in README (Deliverables) and docs/reflection.md were removed, and "What I did" in the reflection now uses the user's wording. docs/reflection-notes.md title shortened. Number check: all match. Older log entries above are left unchanged.
+- Same day, at the user's request: the phrase about demo essays was removed from the README paragraph (no essays exist in this project). Files removed after the user approved the list: the course brief PDF, docs/todo-week.md, docs/reflection-notes.md, data/derived/human_cards.csv and data/derived/human_predictions.csv (dropped human benchmark; `src/03_prepare.py` would regenerate them). Older log entries that name these files are left as they were. Tests: OK. Number check: all match.

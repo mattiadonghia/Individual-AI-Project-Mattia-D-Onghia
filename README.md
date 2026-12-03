@@ -5,7 +5,7 @@ Idea 11 of the brief ("Synthetic investors"). The judges were
 `claude-sonnet-5-5`, used through a subscription under an exception the professor granted
 (`config/protocol.json`, `professor_exception_confirmed`).
 
-**How this was made.** The code, agents and scripts were written by Claude Code under my direction: I set the rules (AGENTS.md), reviewed and approved every plan, and decided the design, the sampling, the stopping rule and every change. Other AI assistants (Claude in chat, outside the project, and ChatGPT) helped me review plans and code, wrote the three demo essays, and helped draft the documentation, which I reviewed and edited. Claude Code also drafted a first version of the reflection, which I revised.
+**How this was made.** The code, agents and scripts were written by Claude Code under my direction: I set the rules (AGENTS.md), reviewed and approved every plan, and decided the design, the sampling, the stopping rule and every change. Other AI assistants (Claude in chat, outside the project, and ChatGPT) helped me review plans and code and helped draft the documentation, which I reviewed and edited. Claude Code also drafted a first version of the reflection, which I revised.
 
 > **Status (2026-12-01): complete.** The analysis, verification, memory probes,
 > figures, error analysis and reflection are all in this repository.
