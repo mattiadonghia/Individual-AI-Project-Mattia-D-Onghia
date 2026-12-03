@@ -281,3 +281,6 @@
 - Published: GitHub `main` = branch `public`, rebuilt from local `main` with three filters (drop `data/derived/descriptions_stripped.csv`, noreply email, no Claude trailer). Zip `~/Desktop/Individual-AI-Project-Mattia-D-Onghia.zip` rebuilt from GitHub's `main` after this entry was pushed; its file list and README match.
 - Pushes can disconnect on this network; `git -c http.postBuffer=524288000 -c http.version=HTTP/1.1 push` worked.
 - Left to the student: review the README and the reflection; post the GitHub link and the zip on Blackboard by 4 December; turn off GitHub AI training in the account settings. After any later edit, republish and rebuild the zip in the same way.
+
+## 2026-12-03: authorship statement (at the user's request; not a mistake)
+- README gets a "How this was made" paragraph written by the user, plus one sentence on the first draft of the reflection. The separate attribution lines in README (Deliverables) and docs/reflection.md were removed, and "What I did" in the reflection now uses the user's wording. docs/reflection-notes.md title shortened. Number check: all match. Older log entries above are left unchanged.

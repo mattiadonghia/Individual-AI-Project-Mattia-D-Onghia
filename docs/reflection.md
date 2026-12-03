@@ -1,10 +1,8 @@
 # Reflection
 
-*Draft written by a Claude subagent at the student's request on 2026-11-29, from the project log; revised by the student.*
-
 ## What I did
 
-I tested whether five investor personas help Claude predict Shark Tank deals better than five plain calls of the same model. Claude Code was my coding agent. I approved the plan, the pilot and the freeze; it built the pipeline, ran 2000 isolated judge calls on 200 blind pitch cards and analysed them. One thread connects what follows: the parts I could check, in code or by hand, are the parts I can trust.
+I tested whether five investor personas help Claude predict Shark Tank deals better than five plain calls of the same model. The code, agents and scripts were written by Claude Code under my direction: I set the rules (AGENTS.md), reviewed and approved every plan, and decided the design, the sampling, the stopping rule and every change. The pipeline ran 2000 isolated judge calls on 200 blind pitch cards and analysed them. One thread connects what follows: the parts I could check, in code or by hand, are the parts I can trust.
 
 ## What went wrong
 

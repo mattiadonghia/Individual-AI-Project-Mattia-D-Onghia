@@ -1,4 +1,4 @@
-# Material for the reflection (prepared by the agent)
+# Material for the reflection
 
 These are notes for the student, not the reflection itself. The brief asks for one page on
 three points: what went wrong, why it went wrong, and what that implies for relying on the
